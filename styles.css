@@ -1047,3 +1047,52 @@ section .sub { max-width: 34em; }   /* was 44em, about 85 characters, well past 
 .foot-social { display: flex; gap: 16px; margin-top: 12px; }
 .foot-social a { display: inline; padding: 0; font-size: 14px; color: var(--subtle); }
 .foot-social a:hover { color: var(--text); }
+
+
+/* =====================================================================================
+   December 2026 rebuild. Everything below is new. See INSTALL_BLOCK.md for the markup.
+   ===================================================================================== */
+
+/* ---- Fixes to the shared pages ----
+   .legal set "padding: 52px 0" on the same element as .wrap, which wiped the side padding, so
+   body text touched the edge of a phone screen on the FAQ, privacy, terms and setup pages. */
+.wrap.legal { padding-left: 24px; padding-right: 24px; max-width: 808px; }
+/* Sections marked .reveal started invisible and needed a script to appear. They are simply
+   visible now, with or without JavaScript. */
+.reveal, .reveal.in { opacity: 1; transform: none; transition: none; }
+/* The small label over a heading: sentence case in the ink green, 7.6 to 1 on the paper. */
+.eyebrow, .feat-eyebrow { color: var(--accent-dark); text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 700; }
+@media (prefers-color-scheme: dark) { .eyebrow, .feat-eyebrow { color: var(--accent); } }
+/* Footer links were 30 px tall. 44 px is the tap height. */
+.foot-cols a { padding: 11px 0; line-height: 22px; }
+.foot-social a { display: inline-block; padding: 11px 0; line-height: 22px; }
+.foot-legal { margin-top: 8px; font-size: 12px; max-width: 60em; }
+
+/* ---- The install block ----
+   Official badge artwork, never redrawn or recoloured. Both sit 48 px tall. The Google file
+   carries its own clear space (41 of 250 px on each side), so it is drawn 72 px tall and pulled
+   in by 12 px, which lines its visible edge up with the App Store badge. The 14 px gap is more
+   than the quarter of badge height both guidelines ask for. */
+.install { margin: 22px 0 0; }
+.install-lead { font-family: var(--font-display); font-weight: 600; font-size: 21px; line-height: 1.25; color: var(--text); margin: 0 0 12px; }
+.badges { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.badge { display: inline-flex; border-radius: 9px; line-height: 0; }
+.badge img { display: block; height: 48px; width: auto; }
+.badge-android img { height: 72px; margin: -12px; }
+.badge:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.ww-android .badge-android { order: -1; }
+.install-note { margin: 12px 0 0; font-size: 15px; color: var(--subtle); max-width: 34em; }
+.install-note a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.install-legal { margin: 10px 0 0; font-size: 12px; color: var(--subtle); max-width: 46em; }
+/* The QR code is for a visitor at a desk, to carry the page to the phone in their pocket. */
+.install-qr { display: none; }
+@media (min-width: 900px) {
+  .ww-other .install-qr, html:not(.ww-ios):not(.ww-android) .install-qr {
+    display: flex; align-items: center; gap: 12px; padding-left: 18px; margin-left: 4px;
+    border-left: 1px solid var(--line-strong); font-size: 14px; line-height: 1.35; color: var(--subtle); max-width: 15em;
+  }
+  .install-qr img { width: 76px; height: 76px; border-radius: 6px; flex: none; }
+}
+/* The compact form, for support and legal pages: one quiet row under the page heading. */
+.install-compact { margin: 18px 0 26px; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.install-compact .install-lead { font-size: 17px; margin-bottom: 10px; }
