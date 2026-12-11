@@ -394,10 +394,14 @@
   <section id="privacy" class="privacy-band">
     <span class="eyebrow">Built for privacy</span>
     <h2>Private by default.</h2>
-    <!-- "turn on optional cloud backup" described a switch the app does not have. Backup rides on the
-         user's own iCloud/Google account; there is no in-app toggle, and privacy.html + faq.html were
-         corrected to say so. A store listing that disagrees with the binary is how an app gets pulled. -->
-    <p class="sub">No ads, no analytics, no profiling. There is no Watch Walks account to create. Your trails and medals are backed up through the iCloud or Google account you already have, so a new phone picks up where the old one left off, and <em>Settings &rarr; Start over</em> erases the lot.</p>
+    <!-- The two platforms back up differently and this copy must say so. iPhone: the walker's own
+         iCloud, automatic when the phone is signed in to iCloud, no in-app switch. Android: a Firebase
+         database of OURS, used only if the walker signs in with Google in Settings. privacy.html and
+         faq.html say the same. Separately, the PHONE's own backup (Android Auto Backup, iCloud device
+         backup) copies the app's saved data into the walker's own Google or Apple account whether or
+         not they sign in, so never promise here that progress stays put on the phone or is backed up only on sign-in.
+         A store listing that disagrees with the binary is how an app gets pulled. -->
+    <p class="sub">Free, with optional ads you choose to watch. We never see your steps. There is no Watch Walks account to create. Your trails and medals are backed up so a new phone picks up where the old one left off: into your own iCloud on iPhone, and on Android into a database of ours that you reach by signing in with Google. <em>Settings &rarr; Start over</em> erases your progress and that backup. Your phone's own Google or iCloud backup, if you use one, also includes the app's saved data, as it does for other apps, and you manage it in your phone's settings.</p>
     <div class="grid-hero">
       <div class="card hero-card">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M6 21V5"/><path d="M6 7.5 L16 4.5"/><path d="M6 12 L16 9"/><path d="M9.5 21 C 12 17.5, 14.5 15.5, 20 13"/></svg>
@@ -405,18 +409,18 @@
         <!-- The card spans both rows, so its short paragraph left ~280px of dead space under it — the same
              hole the Garmin card had. Three facts the privacy policy actually stands behind. -->
         <ul class="choice-facts">
-          <li>No ads, no analytics, no trackers</li>
-          <li>Your steps are read on your device and stay there</li>
-          <li>Settings &rarr; Start over erases everything, backup included</li>
+          <li>Ads only if you choose to watch one</li>
+          <li>Your steps are read on your device. We never see them</li>
+          <li>Settings &rarr; Start over erases your progress and its Watch Walks backup</li>
         </ul>
       </div>
       <div class="card">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21"/><path d="M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/><circle cx="12" cy="12" r="1.4"/></svg>
-        <h3>No tracking, ever</h3><p>No analytics, no ads, no profiling, no selling your data. Just you and the trail.</p>
+        <h3>We never receive your steps</h3><p>We build no profile of you and never sell your data. Ads play only if you choose to watch one.</p>
       </div>
       <div class="card">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5"/><circle cx="12" cy="15" r="3.4"/><path d="M10 16.2 L11.6 13.6 L12.7 15.2 L13.5 14 L14.6 16.2"/></svg>
-        <h3>Yours to keep</h3><p>Your progress lives on your devices. The backup carries your trails, medals and streak, and nothing else. Your raw step data is never backed up.</p>
+        <h3>Yours to keep</h3><p>Your progress lives on your devices. The backup carries your trails, medals and streak, with their dates. On Android we also hold the email address, name and profile picture address of the Google account you sign in with. Your step history is not part of it.</p>
       </div>
     </div>
   </section>
@@ -451,7 +455,7 @@
       </div>
       <div>
         <dt>Is my data private?</dt>
-        <dd>Yes. No account, no ads, no tracking. Your step data is read on your own device and stays there. Read the full <a href="privacy.html">privacy policy</a>.</dd>
+        <dd>Yes. No account needed. Your step data is read on your own device and we never receive it. Ads play only if you choose to watch one. Read the full <a href="privacy.html">privacy policy</a>.</dd>
       </div>
     </dl>
   </section>
@@ -520,7 +524,7 @@
           <img src="favicon.svg" alt="" width="26" height="26" aria-hidden="true">
           Watch Walks
         </span>
-        <p class="foot-blurb">Your everyday steps, carried down the world's greatest trails. No ads, no tracking, no account.</p>
+        <p class="foot-blurb">Your everyday steps, carried down the world's greatest trails. Free, with optional ads you choose to watch. We never see your steps.</p>
         <div class="foot-social">
           <a href="https://www.instagram.com/watchwalks/" rel="me noopener" target="_blank">Instagram</a>
           <a href="https://www.facebook.com/watchwalksapp" rel="me noopener" target="_blank">Facebook</a>

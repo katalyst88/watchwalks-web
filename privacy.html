@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy Policy | Watch Walks</title>
-<meta name="description" content="Watch Walks privacy policy. No accounts, no ads, no tracking. Your step data stays on your device across Garmin, Wear OS and Apple Watch.">
+<meta name="description" content="Watch Walks privacy policy. We never receive your step data, on Garmin, Wear OS or Apple Watch. Ads play only if you choose to watch one, and anonymous counts are off unless you switch them on.">
 <link rel="canonical" href="https://watchwalks.com/privacy.html">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="styles.css?v=20260717">
@@ -41,17 +41,26 @@
 
 <main id="main" tabindex="-1" class="wrap legal">
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated: 20 July 2026</p>
+  <p class="updated">Last updated: 10 December 2026</p>
 
-  <p>Watch Walks is built around a simple promise: your data stays yours. Our apps are designed to work <strong>without collecting any personal information</strong>. This policy explains exactly what that means across Garmin, Wear OS, and Apple Watch.</p>
+  <p>Watch Walks asks for nothing about you, and <strong>we never receive your steps</strong>. Some things do reach the outside world: a backup, purchases, map downloads, an ad if you choose to watch one, anonymous counts if you switch them on, and a small settings check while ads could still be shown. This policy says what each one sends, and to which company, across Garmin, Wear OS and Apple Watch.</p>
 
   <h2>The short version</h2>
-  <p>No ads, no analytics, and no tracking or profiling. We never sell, rent, or share your personal data. Your step data never leaves your device. Two things do reach the outside world, and both are described below: your trails and medals are backed up so they survive a new phone — into your own iCloud on iPhone, and into a database of ours on Android, where signing in also means we hold your Google account's email address — and buying a paid trail goes through your app store.</p>
+  <p>We never sell or rent your personal data, and we build no profile of you. These are the things that reach the outside world and the companies that receive them. Each is described below.</p>
+  <ul>
+    <li><strong>Backup.</strong> Your trails and medals are backed up so they survive a new phone. On iPhone they go into your own iCloud, which Apple runs. On Android, if you sign in, they go into a database of ours, which Google hosts for us, and signing in also means we hold your Google account's email address, name and profile picture address. Your phone's own backup, if you have it switched on, also includes the app's saved data, in your own Google or Apple account or on your own computer.</li>
+    <li><strong>Purchases.</strong> Buying a paid trail goes through your app store: Apple, Google or Garmin.</li>
+    <li><strong>Map downloads.</strong> A trail's map is downloaded once, from Apple, Google Play or GitHub. As with any download, the service can see the request and your IP address.</li>
+    <li><strong>Optional ads.</strong> You can choose to watch a short ad to walk a paid trail free for a day. Google AdMob serves it and receives the information listed under <a href="#ads">Optional ads</a>. An ad plays only when you ask for one, and buying anything removes ads for good.</li>
+    <li><strong>Optional counts.</strong> If you switch on <em>Share anonymous counts</em>, the app sends a few counts that carry no identity to our counts server, which Cloudflare runs for us. As with any request, the service can see your IP address. They are off until you switch them on.</li>
+    <li><strong>The ads settings check.</strong> While ads could still be shown, the app fetches a small settings file from that same server about once an hour. It sends nothing about you. As with any request, the service can see your IP address. You cannot switch this one off, but it stops once you have bought anything.</li>
+  </ul>
+  <p>The app sends nothing to any other company.</p>
 
   <h2>Who we are</h2>
   <p>Watch Walks (the "data controller" for privacy laws such as the GDPR and CCPA) makes and supports these apps. You can reach us any time at <a href="mailto:support@watchwalks.com">support@watchwalks.com</a>.</p>
 
-  <h2>Your step and activity data</h2>
+  <h2 id="steps">Your step and activity data</h2>
   <p>To work out how far you've travelled along your chosen trail, Watch Walks reads your daily step and distance data from your watch. It also reads your flights-climbed / elevation-gained figure to award climbing achievements (such as reaching the height of Everest over time). Depending on your device, that reading is handled by:</p>
   <ul>
     <li><strong>Garmin Connect IQ</strong> on a Garmin watch;</li>
@@ -60,34 +69,43 @@
     <li><strong>Android Health Connect</strong> on an Android phone, if you choose to connect it. The companion app asks for permission to <em>read</em> your step count (<code>android.permission.health.READ_STEPS</code>) so a walk your phone recorded still counts toward your trail. It reads steps and nothing else, it never writes anything back to Health Connect, and it only reads days on or after the day you granted permission;</li>
     <li>your <strong>Android phone's own step counter</strong>, if you use the app without a watch.</li>
   </ul>
-  <p>Your health and activity data is read and turned into trail progress <strong>on your own device</strong>, and it is used for one purpose only: working out how far along your chosen trail you have walked. It is <strong>never sold, never used for advertising, and never shared with any third party</strong>.</p>
-  <p><strong>Your steps and your elevation readings never leave your phone.</strong> They are read, converted to a distance, and discarded — deleting the app deletes them. But the <strong>distance</strong> they produce is your trail progress, and that is the thing the app backs up, so where it goes depends on your phone — and it is worth being plain about this rather than giving you one comfortable sentence that is only half true:</p>
+  <p>Your health and activity data is read and turned into trail progress <strong>on your own device</strong>, and it is used for one purpose only: working out how far along your chosen trail you have walked. Your steps and elevation readings are <strong>never sold and never used for advertising, and we never receive them</strong>.</p>
+  <p><strong>Your step history is never copied off your phone.</strong> Steps and elevation readings are read and converted to a distance on the phone. To tell which steps are new, the app keeps a working number. On Android that is the most recent reading of the phone's step counter. On iPhone it is your running step total since you installed the app, and the total height you have climbed. Those numbers are saved with the app's other data, so they are part of <a href="#phone-backup">your phone's own backup</a> if you have one switched on. We never receive them. The <strong>distance</strong> your steps produce is your trail progress, and that is the thing the app backs up, so where it goes depends on your phone. It is worth being plain about this rather than giving you one comfortable sentence that is only half true:</p>
   <ul>
     <li>On an <strong>iPhone</strong>, your progress is written to your own iCloud. We hold no copy and cannot read it.</li>
-    <li>On <strong>Android</strong>, if you sign in for backup, your progress is written to <strong>our</strong> database — the distance you have walked on each trail, and nothing else about your health. <strong>We can access it.</strong> If you never sign in, it stays on your phone.</li>
+    <li>On <strong>Android</strong>, if you sign in for backup, your progress is written to <strong>our</strong> database: the distance you have walked on each trail, your streak, and the dates listed under <a href="#cloud-backup">Cloud backup</a>. It holds no step count. <strong>We can access it.</strong> If you never sign in, nothing goes to our database.</li>
   </ul>
-  <p>So: no step count of yours, and no elevation reading of yours, is ever uploaded anywhere. On Android, the distance derived from them is — see <a href="#cloud-backup">Cloud backup</a>, which describes exactly what that record holds and how to delete it.</p>
-  <p>You can withdraw this access at any time, and the app keeps working — it simply stops counting new walks from that source. On <strong>Apple</strong> devices, in the Health app under Sharing. On <strong>Android</strong>, in Health Connect (<em>Settings → Health Connect → App permissions</em>) or in your phone's app permissions.</p>
+  <p>So we never receive a step count or an elevation reading of yours, and your step history is never uploaded anywhere. On Android, the distance derived from them is uploaded if you sign in for backup. See <a href="#cloud-backup">Cloud backup</a>, which describes exactly what that record holds and how to delete it.</p>
+  <p>You can withdraw this access at any time, and the app keeps working. It simply stops counting new walks from that source. On <strong>Apple</strong> devices, in the Health app under Sharing. On <strong>Android</strong>, in Health Connect (<em>Settings → Health Connect → App permissions</em>) or in your phone's app permissions.</p>
 
   <h2>The companion app</h2>
-  <p>The free Watch Walks companion app for your phone (Android or iPhone) reads your trail progress from your watch over Bluetooth and stores it <strong>locally on your phone</strong>, so it can show your journey and the medals you've earned. It creates no Watch Walks account and asks you for nothing about yourself. The cloud backup below is the one thing that leaves the phone.</p>
+  <p>The free Watch Walks companion app for your phone (Android or iPhone) reads your trail progress from your watch over Bluetooth and stores it <strong>locally on your phone</strong>, so it can show your journey and the medals you've earned. It needs no account and asks you for nothing about yourself. On Android you can choose to sign in with Google for the cloud backup below. What can leave the phone is set out on this page: that backup, your phone's own backup, map downloads, purchases, an ad if you choose to watch one, anonymous counts if you switch them on, and the ads settings check.</p>
 
   <h2 id="cloud-backup">Cloud backup</h2>
-  <p>So that your owned trails, progress and finisher medals survive a new phone ("buy once, sync everywhere"), they are backed up. <strong>Where that backup lives depends on your phone, and the two are genuinely different — so we describe them separately rather than averaging them into one comfortable sentence.</strong></p>
+  <p>So that your owned trails, progress and finisher medals survive a new phone ("buy once, sync everywhere"), they can be backed up. <strong>Where that backup lives depends on your phone, and the two are genuinely different, so we describe them separately rather than averaging them into one comfortable sentence.</strong></p>
   <ul>
-    <li><strong>iPhone and Apple Watch — your own iCloud.</strong> The backup is written to your Apple Account's iCloud storage. There is no Watch Walks account and no sign-in, we hold no copy, and we cannot read it. It is yours in the ordinary sense of the word.</li>
-    <li><strong>Android and Wear OS — a database that belongs to us.</strong> You sign in with your Google account, but that sign-in only <em>identifies</em> you: the backup itself is stored in Watch Walks' own database (Google Firebase Firestore, hosted by Google Cloud on our behalf). It is our record, not Google's copy of your data, and <strong>we can access it</strong>. Saying otherwise would be untrue, and an earlier version of this page did say otherwise.</li>
+    <li><strong>iPhone and Apple Watch: your own iCloud.</strong> The backup is written to your Apple Account's iCloud storage. There is no Watch Walks account and no sign-in to Watch Walks, we hold no copy, and we cannot read it. It is yours in the ordinary sense of the word.</li>
+    <li><strong>Android and Wear OS: a database that belongs to us.</strong> You sign in with your Google account, but that sign-in only <em>identifies</em> you: the backup itself is stored in Watch Walks' own database (Google Firebase Firestore, hosted by Google Cloud on our behalf). It is our record, not Google's copy of your data, and <strong>we can access it</strong>. Saying otherwise would be untrue, and an earlier version of this page did say otherwise.</li>
   </ul>
   <p>Here is exactly what the backup holds, on either platform:</p>
   <ul>
-    <li>your progress along each trail (the distance you've covered), the finisher medals you've earned, your walking-day streak, which trails you own, and which trails you spent Any-Five credits on;</li>
-    <li>on Android, the <strong>email address</strong> of the Google account you sign in with, so your journey can be found again on a new phone. This is personal data, and on Android it is held by us.</li>
+    <li>your progress along each trail (the distance you've covered and which direction you walked it), the finisher medals you've earned and the date you finished each trail, your walking-day streak, your best streak, the date of your last walking day and your total distance as of that day, which trails you own, and which trails you spent Any-Five credits on;</li>
+    <li>on Android, the time the backup was last updated;</li>
+    <li>on Android, the <strong>email address</strong> of the Google account you sign in with, so your journey can be found again on a new phone. Google's sign-in also gives us the name and profile picture address on that account, and the sign-in record keeps them with the times you first and last signed in. This is personal data, and on Android it is held by us.</li>
   </ul>
-  <p>That is all. Your raw step data is <strong>never</strong> backed up: only the distance it has already carried you along a trail. We store no payment details, and we never sell or share any of it with anyone.</p>
-  <p>To <strong>delete</strong> your backup, open the app and go to <em>Settings → Start over</em>. It permanently erases your backup <em>and</em> the progress on the device in your hand, and it asks you to type to confirm first, because it cannot be undone. On an <strong>iPhone</strong>, because the backup sits in your own iCloud, you can also switch it off yourself in <em>iOS Settings → your name → iCloud</em>. On <strong>Android</strong> there is no equivalent switch in your Google account settings — the data is in our database, not your Google backup — so use <em>Settings → Start over</em>, or email us and we will delete it for you.</p>
+  <p>That is all. Your step data is <strong>not</strong> part of this backup: only the distance it has already carried you along a trail. We store no payment details and we never sell any of it. On iPhone it sits in your own iCloud, which Apple runs. On Android, Google hosts it for us. It goes to no other company.</p>
+  <p>To <strong>delete</strong> your backup, open the app and go to <em>Settings → Start over</em>. It permanently erases your backup <em>and</em> the progress on the device in your hand, and it asks you to type to confirm first, because it cannot be undone. On an <strong>iPhone</strong>, because the backup sits in your own iCloud, you can also switch it off yourself in <em>iOS Settings → your name → iCloud</em>. On <strong>Android</strong> this backup is in our database, so no switch in your Google account settings removes it. Use <em>Settings → Start over</em>, or email us and we will delete it for you.</p>
+
+  <h2 id="phone-backup">Your phone's own backup</h2>
+  <p>Your phone can also back up the data its apps have saved, and it treats Watch Walks like any other app. This is separate from the backup described above. It happens whether or not you sign in to anything in Watch Walks, it goes into your own Google or Apple account, or onto your own computer, and we cannot read it.</p>
+  <ul>
+    <li><strong>Android.</strong> If your phone's Google backup is switched on, Android copies the app's saved data into your own Google account's backup. It also copies it straight to a new phone when you set one up from the old one. That data is your trail progress, the trails you have finished, your streak, the dates the app has recorded for your walking, your medals, and your settings for the app, the streak and reminders. It also includes the one step counter reading described under <a href="#steps">Your step and activity data</a>, the distance walked today, the time steps were last read, your pace targets, and a note of the phone model and software build the counter was read on. It does not include which trails you own, because Google Play restores those. You switch this off in Android Settings, under Backup. The Wear OS watch app is not backed up this way.</li>
+    <li><strong>iPhone.</strong> If iCloud Backup is switched on, or you back up your iPhone to a computer, iOS includes the app's saved data in that backup, as it does for other apps. That is your progress, medals, streak, the dates the app has recorded for your walking, which trails you own, any day pass, your settings, the name and model of a Garmin watch you have paired, a short diagnostic log of what the app did, and the working step and climb totals described under <a href="#steps">Your step and activity data</a>. The Apple Watch app's data is included through your iPhone's backup. You switch iCloud Backup off in <em>iOS Settings → your name → iCloud → iCloud Backup</em>.</li>
+  </ul>
+  <p><em>Settings → Start over</em> erases what is on the phone and the backup described above. A backup your phone made earlier is kept or deleted in your phone's own backup settings.</p>
 
   <h2>Downloading a trail's map</h2>
-  <p>Trail maps are downloaded once, then work entirely offline. On Android some are fetched from a public file store (GitHub's content delivery network) and the rest through Google Play; on iPhone they come from Apple's App Store. As with any download, the service delivering the file can see the request and your IP address. We send it nothing about you: no account, no identifier, and no information about your walking. Once a map is on your phone, nothing further is requested.</p>
+  <p>Trail maps are downloaded once, then work entirely offline. On Android some are fetched from a public file store (GitHub's content delivery network) and the rest through Google Play; on iPhone they come from Apple's App Store. As with any download, the service delivering the file can see the request and your IP address. We send it nothing about you: no account, no identifier, and no information about your walking. Once a map is on your phone, nothing further is requested for it.</p>
 
   <h2>Buying a trail</h2>
   <p>The Inca Trail is free. Any other trail is a one-time purchase, handled entirely by the app store for your device:</p>
@@ -98,17 +116,50 @@
   </ul>
   <p>The store handles the payment and tells the app which trails you own. We never see your card or billing details.</p>
 
+  <h2 id="ads">Optional ads</h2>
+  <p>Watch Walks plays an ad only when you ask for one. On a paid trail you have not bought, you can tap <em>Walk it free today: watch a short ad</em>. A short video plays, and that trail opens for one day. Ads never appear on a watch.</p>
+  <p>The ads are served by <strong>Google AdMob</strong>. Every request asks for a non-personalised ad, so the ad is not chosen from a profile of you. The app never asks for your device's advertising identifier, which is why you will not see a tracking prompt on iPhone. In the European Economic Area, the United Kingdom and Switzerland, Google's consent form is shown before your first ad. If you do not consent, no ad plays.</p>
+  <p>When an ad is requested, AdMob may receive:</p>
+  <ul>
+    <li>your IP address;</li>
+    <li>your general location, worked out from your IP address;</li>
+    <li>information about your device and the app;</li>
+    <li>diagnostic information, such as crash and performance data;</li>
+    <li>device identifiers other than the advertising identifier;</li>
+    <li>how the ad was interacted with, such as whether it was watched or tapped.</li>
+  </ul>
+  <p>Google explains how it uses information from apps that use its services at <a href="https://policies.google.com/technologies/partner-sites">policies.google.com/technologies/partner-sites</a>.</p>
+  <p><strong>Buying anything in Watch Walks removes ads for good.</strong> After a purchase the ad software is not started again.</p>
+  <p>While ads could still be shown, the app fetches a small settings file from <code>counts.watchwalks.com</code> about once an hour, to learn whether ads are switched on. Once you have bought anything, it stops. That request sends nothing about you. The server is run for us by Cloudflare, which handles your IP address to carry the request and keeps its own overall traffic figures for the site. We do not store your IP address.</p>
+  <p>Your step and health data never go to AdMob.</p>
+
+  <h2 id="counts">Anonymous counts</h2>
+  <p>Counts are <strong>off unless you switch on <em>Share anonymous counts</em></strong>. You can change that in the app's Settings at any time. Counts show us how often each point below is reached, which helps us improve Watch Walks.</p>
+  <p>Each count is three things: the name of an event, the platform (<code>ios</code> or <code>android</code>) and the app version. For a completed purchase, the type of purchase is part of the event name. A count carries no identity, no location and no steps.</p>
+  <p>The events are:</p>
+  <ul>
+    <li>the app was opened today;</li>
+    <li>the free Inca Trail was started, a quarter walked, half walked, or finished;</li>
+    <li>a paywall was opened;</li>
+    <li>a purchase was started;</li>
+    <li>a purchase was completed, and which type it was (one trail, five trails, a continent, or the whole world);</li>
+    <li>the ad option was shown;</li>
+    <li>an ad was watched;</li>
+    <li>a day pass ran out.</li>
+  </ul>
+  <p>Our counts server keeps only a total for each day and keeps no log. It is the same Cloudflare server that holds the settings file, so Cloudflare handles your IP address to carry each count and keeps its own overall traffic figures. We do not store your IP address. Your step and health data never go to the counts server.</p>
+
   <h2>This website</h2>
   <p>This website is a set of static pages. We do not set tracking cookies, run analytics, or embed advertising. Our hosting provider may keep basic, anonymised server logs (such as IP addresses) for security and reliability, as is standard for any website; we do not use these to identify or profile you.</p>
 
   <h2>How your backup is kept safe</h2>
-  <p>Most of what Watch Walks knows never leaves your phone, so there is nothing to protect in transit. The one exception is the optional Android backup, and this is how it is handled. It travels over an encrypted HTTPS connection, and it is stored in Google Cloud Firestore, which encrypts it at rest. Access is tied to the Google account you signed in with: our rules allow each walker to read and write only their own backup, so no other walker can reach yours. We hold no password of yours, because signing in is handled by Google and we never see it. Your raw step counts are not part of the backup at all, so they are never transmitted or stored anywhere off your phone.</p>
+  <p>Most of what Watch Walks knows never reaches us. The only backup we hold is the optional Android one, and this is how it is handled. It travels over an encrypted HTTPS connection, and it is stored in Google Cloud Firestore, which encrypts it at rest. Access is tied to the Google account you signed in with: our rules allow each walker to read and write only their own backup, so no other walker can reach yours. We hold no password of yours, because signing in is handled by Google and we never see it. Your step counts are not part of this backup at all.</p>
 
   <h2>Children</h2>
-  <p>Watch Walks is not directed at children. We ask for nothing about you, and there is nothing in the app that invites you to tell us anything about yourself. The one piece of personal data we ever hold is the email address of the Google account an Android walker chooses to sign in with, and we do not knowingly collect that, or anything else, from a child.</p>
+  <p>Watch Walks is not directed at children. We ask for nothing about you, and there is nothing in the app that invites you to tell us anything about yourself. The only personal data we ever hold is what an Android walker's Google sign-in gives us (the account's email address, name and profile picture address), and we do not knowingly collect that, or anything else, from a child.</p>
 
   <h2>Your control and your rights</h2>
-  <p>You are always in control. By default your data lives only on your own devices. <em>Settings → Start over</em> erases your backup and your progress for good. On an <strong>iPhone</strong> the backup sits in your own iCloud, so you can also switch it off in <em>iOS Settings → your name → iCloud</em>. On <strong>Android</strong> the backup is in a database of ours rather than your Google backup, so there is no switch in your Google account settings — use <em>Settings → Start over</em>, or email us and we will delete it. On Apple devices you can withdraw Health access in the Health app at any time; on Android you can withdraw step access in Health Connect or your phone's app permissions. Uninstalling an app removes its stored progress from that device. The only personal data we ever hold is an Android walker's sign-in email, we build no profile on you, and there is nothing for us to sell — and you can email us with any privacy request, including a request to see or delete what we hold.</p>
+  <p>By default we hold nothing of yours. On an iPhone signed in to iCloud, your progress is backed up to your own iCloud automatically, and we cannot read it. On Android we hold nothing unless you sign in. Your phone's own backup, on either platform, is described under <a href="#phone-backup">Your phone's own backup</a>, and we cannot read that either. <em>Settings → Start over</em> erases your progress and its Watch Walks backup for good. On an <strong>iPhone</strong> the backup sits in your own iCloud, so you can also switch it off in <em>iOS Settings → your name → iCloud</em>. On <strong>Android</strong> the sign-in backup is in a database of ours, so no switch in your Google account settings removes it. Use <em>Settings → Start over</em>, or email us and we will delete it. On Apple devices you can withdraw Health access in the Health app at any time; on Android you can withdraw step access in Health Connect or your phone's app permissions. Uninstalling an app removes its stored progress from that device, but it does not erase a backup. Use <em>Settings → Start over</em> first if you want the Watch Walks backup gone too. Ads play only when you ask for one. Anonymous counts stay off unless you switch them on, and you can switch them off again in Settings. The only personal data we ever hold is an Android walker's sign-in details (email address, name and profile picture address), we build no profile on you, and there is nothing for us to sell. When you choose to watch an ad, Google AdMob receives the items listed under <a href="#ads">Optional ads</a>. You can email us with any privacy request, including a request to see or delete what we hold.</p>
 
   <h2>Changes to this policy</h2>
   <p>If we ever change how the apps handle data, we will update this page and revise the date above. Material changes will be reflected here before they take effect.</p>
@@ -125,7 +176,7 @@
           <img src="favicon.svg" alt="" width="26" height="26" aria-hidden="true">
           Watch Walks
         </span>
-        <p class="foot-blurb">Your everyday steps, carried down the world's greatest trails. No ads, no tracking, no account.</p>
+        <p class="foot-blurb">Your everyday steps, carried down the world's greatest trails. Free, with optional ads you choose to watch. We never see your steps.</p>
         <div class="foot-social">
           <a href="https://www.instagram.com/watchwalks/" rel="me noopener" target="_blank">Instagram</a>
           <a href="https://www.facebook.com/watchwalksapp" rel="me noopener" target="_blank">Facebook</a>

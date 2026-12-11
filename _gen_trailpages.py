@@ -363,7 +363,7 @@ def cta_copy(t):
         price = "The Inca Trail is free; this one is a one-time purchase with no subscription."
     return (f"Your watch is already counting these steps. Watch Walks spends them on {a}, all "
             f"{t['km']:,} km of it, and hands you each landmark as you reach it. There's no route "
-            f"recording, no account and no ads. {price}")
+            f"recording and no account needed. {price}")
 
 
 def landmarks_intro(n, with_photos):
