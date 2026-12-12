@@ -1096,3 +1096,143 @@ section .sub { max-width: 34em; }   /* was 44em, about 85 characters, well past 
 /* The compact form, for support and legal pages: one quiet row under the page heading. */
 .install-compact { margin: 18px 0 26px; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .install-compact .install-lead { font-size: 17px; margin-bottom: 10px; }
+
+/* ---- Home: the arrival page ----
+   The photograph is the hero. The one thing that moves is the visitor's own date. */
+.mp-main section { border-top: none; }
+.mp-hero { padding: 0; }
+.mp-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 56px; align-items: center; padding-top: 44px; padding-bottom: 64px; }
+.mp-photo { position: relative; margin: 0; border-radius: var(--r-panel); overflow: hidden; align-self: stretch; min-height: 520px; background: var(--bg3); }
+.mp-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; display: block; }
+.mp-photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 44px 18px 14px; font-size: 13px; line-height: 1.4; color: #FBF6EC;
+  background: linear-gradient(180deg, rgba(20,22,15,0), rgba(20,22,15,.78)); }
+.mp-photo figcaption a { color: #FBF6EC; text-decoration: underline; text-underline-offset: 2px; }
+.mp-hero h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(34px, 4.5vw, 60px); line-height: 1.04; letter-spacing: -0.025em; text-wrap: balance;
+  font-variation-settings: 'opsz' 144, 'SOFT' 40, 'WONK' 0; }
+.mp-sub { margin-top: 18px; font-size: 18px; line-height: 1.55; color: var(--subtle); max-width: 30em; }
+
+/* The arrival field. */
+.arrive { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line-strong); }
+.arrive label { display: block; font-weight: 600; font-size: 16px; color: var(--text); }
+.arrive-steps { margin-top: 8px; width: 6.2ch; min-height: 52px; padding: 4px 10px 2px; font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1;
+  font-variant-numeric: tabular-nums; color: var(--text); background: var(--bg2); border: 1px solid var(--line-strong); border-bottom: 3px solid var(--accent); border-radius: 10px 10px 4px 4px; }
+.arrive-steps:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.arrive-steps[aria-invalid="true"] { border-bottom-color: var(--clay); }
+.arrive-unit { margin-left: 8px; font-size: 16px; color: var(--subtle); }
+.arrive-answer { margin-top: 14px; font-family: var(--font-display); font-weight: 600; font-size: clamp(21px, 2.2vw, 26px); line-height: 1.25; letter-spacing: -0.01em; color: var(--text); max-width: 19em; text-wrap: balance; }
+.arrive-answer time, .arrive-answer .arrive-when { color: var(--accent); white-space: nowrap; }
+.arrive-hint { margin-top: 6px; font-size: 14px; color: var(--subtle); }
+
+/* One button on a phone, both badges on a desk. With JavaScript off, the badges. */
+.mp-cta { margin-top: 22px; }
+.one-button { display: none; }
+.ww-ios .one-button, .ww-android .one-button { display: inline-block; }
+.ww-ios .mp-cta .badges, .ww-android .mp-cta .badges { display: none; }
+.btn-lg { font-size: 17px; padding: 15px 28px; min-height: 52px; }
+.mp-also { margin-top: 12px; font-size: 15px; color: var(--subtle); }
+.mp-also a, .textlink { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.mp-section { padding: 84px 0; }
+.mp-section h2 { font-size: clamp(30px, 3.9vw, 48px); line-height: 1.06; letter-spacing: -0.02em; max-width: 17em; text-wrap: balance; margin-top: 0; }
+.mp-section .sub { margin-bottom: 0; }
+.mp-tint { background: color-mix(in srgb, var(--bg3) 70%, transparent); }
+
+/* The eleven places: a real sequence, so it is a numbered line. */
+.places-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; margin-top: 44px; }
+.places-pace { font-size: 15px; color: var(--subtle); margin-bottom: 10px; }
+.places { list-style: none; position: relative; margin: 0; padding: 0; }
+.places::before { content: ""; position: absolute; left: 5px; top: 14px; bottom: 14px; width: 2px; background: var(--line-strong); }
+.places li { position: relative; display: grid; grid-template-columns: 4.6em 1fr auto; gap: 12px; align-items: baseline; padding: 9px 0 9px 28px; font-size: 16px; border-bottom: 1px solid var(--line); }
+.places li::before { content: ""; position: absolute; left: 0; top: 15px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); }
+.places li.is-end::before { background: var(--accent); }
+.places .p-day { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.places .p-name { font-family: var(--font-display); font-weight: 600; font-size: 18px; }
+.places .p-km { color: var(--subtle); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.story { margin: 0; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--r-panel); overflow: hidden; box-shadow: 0 18px 40px -24px rgba(40,30,15,.35); }
+.story img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.story-body { padding: 22px 24px 24px; }
+.story-when { font-size: 14px; font-weight: 700; color: var(--accent); }
+.story-name { font-family: var(--font-display); font-weight: 700; font-size: 26px; letter-spacing: -0.01em; margin-top: 2px; }
+.story-text { margin-top: 10px; font-size: 16px; line-height: 1.6; color: var(--text); }
+.story-credit { margin-top: 12px; font-size: 12px; color: var(--subtle); }
+.story-credit a { color: var(--subtle); text-decoration: underline; }
+.story-lead { margin-bottom: 14px; font-size: 15px; color: var(--subtle); }
+
+/* Three paces, one destination. The line is as long as the days it takes. */
+.paces { list-style: none; margin: 40px 0 0; padding: 0; display: grid; gap: 22px; max-width: 760px; }
+.paces li { display: grid; grid-template-columns: 11em 1fr; gap: 18px; align-items: center; }
+.pace-label { font-size: 16px; color: var(--subtle); }
+.pace-label b { display: block; font-family: var(--font-display); font-weight: 700; font-size: 24px; color: var(--text); font-variant-numeric: tabular-nums; }
+.pace-line { position: relative; height: 26px; }
+.pace-line span { position: absolute; left: 0; top: 12px; height: 3px; border-radius: 2px; background: var(--accent); }
+.pace-line span::after { content: ""; position: absolute; right: -7px; top: -6px; width: 15px; height: 15px; border-radius: 50%; background: var(--gold); border: 2px solid var(--accent-dark); }
+.pace-line em { position: absolute; top: 1px; font-style: normal; font-weight: 700; font-size: 15px; color: var(--text); padding-left: 18px; white-space: nowrap; }
+.paces-foot { margin-top: 26px; font-size: 16px; color: var(--subtle); max-width: 34em; }
+
+/* Where next. */
+.next-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 64px; align-items: center; margin-top: 44px; }
+.next-shot { margin: 0; }
+.next-shot img { display: block; width: 100%; max-width: 380px; height: auto; border-radius: var(--r-panel); border: 1px solid var(--line); box-shadow: 0 24px 50px -28px rgba(40,30,15,.5); }
+.next-shot figcaption { margin-top: 10px; font-size: 14px; color: var(--subtle); max-width: 380px; }
+.next-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
+.next-list li { border-bottom: 1px solid var(--line-strong); }
+.next-list a { display: grid; grid-template-columns: 1fr auto; gap: 4px 18px; align-items: baseline; padding: 16px 0; color: var(--text); min-height: 48px; }
+.next-list a:hover .n-name { text-decoration: underline; text-underline-offset: 4px; }
+.n-name { font-family: var(--font-display); font-weight: 700; font-size: clamp(21px, 2.4vw, 28px); letter-spacing: -0.01em; }
+.n-time { font-weight: 700; color: var(--accent); font-size: 17px; white-space: nowrap; text-align: right; }
+.n-meta { grid-column: 1 / -1; font-size: 15px; color: var(--subtle); }
+.next-terms { margin-top: 22px; font-size: 17px; font-weight: 600; color: var(--text); }
+.next-terms + p { margin-top: 4px; font-size: 15px; color: var(--subtle); }
+.next-links { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 16px; }
+.next-links a { padding: 11px 0; }
+
+/* The closing block. */
+.mp-close { padding: 88px 0 96px; }
+.mp-close h2 { font-size: clamp(32px, 4.6vw, 56px); line-height: 1.04; max-width: 14em; text-wrap: balance; }
+.mp-close .sub { margin: 14px 0 26px; }
+.mp-close .one-button { display: inline-block; }
+.mp-close .install-note { margin-top: 14px; }
+
+/* The bar that follows a phone visitor down the home page. Script shows it, so no script, no bar. */
+.sticky-get { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--bg2); border-top: 1px solid var(--line-strong); box-shadow: 0 -10px 30px -18px rgba(40,30,15,.45); }
+.sticky-get[hidden] { display: none; }
+.sticky-get p { font-size: 14px; line-height: 1.3; color: var(--subtle); }
+.sticky-get p b { display: block; color: var(--text); font-size: 15px; }
+.sticky-get .btn { flex: none; padding: 12px 20px; min-height: 44px; }
+@media (min-width: 900px) { .sticky-get { display: none; } }
+
+@media (max-width: 899px) {
+  .mp-hero-grid { grid-template-columns: 1fr; gap: 0; padding: 0 0 48px; max-width: none; }
+  .mp-photo { order: -1; border-radius: 0; min-height: 0; height: clamp(150px, 24vh, 240px); }
+  .mp-photo figcaption { padding: 26px 16px 8px; font-size: 11px; }
+  .mp-hero-text { padding: 22px 24px 0; }
+  .mp-sub { font-size: 17px; margin-top: 12px; }
+  .arrive { margin-top: 18px; padding-top: 16px; }
+  .mp-section { padding: 56px 0; }
+  .places-grid, .next-grid { grid-template-columns: 1fr; gap: 36px; margin-top: 30px; }
+  .paces li { grid-template-columns: 1fr; gap: 4px; }
+  .pace-line { margin-right: 5.5em; }
+  .mp-close { padding: 60px 0 110px; }
+}
+@media (max-width: 420px) {
+  .places li { grid-template-columns: 3.9em 1fr auto; gap: 8px; font-size: 15px; }
+  .places .p-name { font-size: 16px; }
+}
+
+/* The QR code sits on its own row under the badges. */
+@media (min-width: 900px) {
+  .ww-other .install-qr, html:not(.ww-ios):not(.ww-android) .install-qr { flex-basis: 100%; max-width: none; border-left: none; padding-left: 0; margin-left: 0; margin-top: 4px; }
+}
+/* At 390 px the wordmark broke onto two lines beside the header button. */
+.brand { white-space: nowrap; }
+@media (max-width: 420px) {
+  .nav { gap: 10px; }
+  .brand { font-size: 17px; gap: 8px; }
+  .nav .btn-nav { padding: 10px 14px; font-size: 14px; }
+}
+@media (max-width: 420px) {
+  .next-list a { grid-template-columns: 1fr; }
+  .n-time { text-align: left; }
+  .n-meta { grid-column: auto; }
+}

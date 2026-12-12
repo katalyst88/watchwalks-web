@@ -3,33 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Watch Walks — walk the world's greatest trails, one step at a time</title>
-<meta name="description" content="Your everyday steps carry you down famous real-world trails, on Garmin, Wear OS and Apple Watch. Story cards, real landmark photos, medals and pace targets. Free to start on the Inca Trail. Private by design.">
+<title>Virtual hiking app: the Inca Trail from home | Watch Walks</title>
+<meta name="description" content="Your everyday steps walk the real Inca Trail and reach Machu Picchu in about 12 days. Free app for iPhone and Android. 40 more trails, each bought once.">
 <link rel="canonical" href="https://watchwalks.com/">
 <meta name="theme-color" content="#1F5C3D">
+<meta name="apple-itunes-app" content="app-id=6787276123">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="favicon.svg">
-<!-- Open Graph / Twitter — rich preview cards when the link is shared -->
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Watch Walks">
 <meta property="og:url" content="https://watchwalks.com/">
-<meta property="og:title" content="Watch Walks — walk the world's greatest trails, one real step at a time">
-<meta property="og:description" content="Your everyday steps carry you down famous real-world trails on Garmin, Wear OS and Apple Watch. Free to start on the Inca Trail.">
-<!-- Was img/beta-banner.png: the beta is over, and the filename shipped in every shared link. -->
-<meta property="og:image" content="https://watchwalks.com/img/og-cover.png">
+<meta property="og:title" content="Your everyday steps reach Machu Picchu in 12 days">
+<meta property="og:description" content="Watch Walks moves you along the real Inca Trail with the walking you already do. The whole trail is free. No pace to keep and no deadline.">
+<meta property="og:image" content="https://watchwalks.com/img/home/og-machu-picchu.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Machu Picchu, with the words: Your everyday steps reach Machu Picchu in 12 days">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Watch Walks">
-<meta name="twitter:description" content="Walk the world's greatest trails, one real step at a time, on Garmin, Wear OS and Apple Watch.">
-<meta name="twitter:image" content="https://watchwalks.com/img/og-cover.png">
+<meta name="twitter:title" content="Your everyday steps reach Machu Picchu in 12 days">
+<meta name="twitter:description" content="Watch Walks moves you along the real Inca Trail with the walking you already do. The whole trail is free.">
+<meta name="twitter:image" content="https://watchwalks.com/img/home/og-machu-picchu.jpg">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Watch Walks",
- "operatingSystem":"Garmin Connect IQ, Wear OS, watchOS, Android, iOS",
- "applicationCategory":"HealthApplication",
- "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
- "url":"https://watchwalks.com"}
+[{"@context":"https://schema.org","@type":"MobileApplication",
+  "name":"Watch Walks: Virtual Hiking",
+  "operatingSystem":"iOS",
+  "applicationCategory":"HealthApplication",
+  "description":"Your everyday steps walk the real Inca Trail and reach Machu Picchu in about 12 days at 5,000 steps a day. The whole Inca Trail is free.",
+  "url":"https://watchwalks.com/",
+  "installUrl":"https://apps.apple.com/app/id6787276123",
+  "image":"https://watchwalks.com/img/home/og-machu-picchu.jpg",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+  "publisher":{"@type":"Organization","name":"Watch Walks","url":"https://watchwalks.com/"}},
+ {"@context":"https://schema.org","@type":"MobileApplication",
+  "name":"Watch Walks: Virtual Hiking",
+  "operatingSystem":"Android",
+  "applicationCategory":"HealthApplication",
+  "description":"Your everyday steps walk the real Inca Trail and reach Machu Picchu in about 12 days at 5,000 steps a day. The whole Inca Trail is free.",
+  "url":"https://watchwalks.com/",
+  "installUrl":"https://play.google.com/store/apps/details?id=com.watchwalks.companion",
+  "image":"https://watchwalks.com/img/home/og-machu-picchu.jpg",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+  "publisher":{"@type":"Organization","name":"Watch Walks","url":"https://watchwalks.com/"}}]
 </script>
-<link rel="stylesheet" href="styles.css?v=20260717">
+<link rel="stylesheet" href="styles.css?v=20261212">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -61,335 +77,128 @@
   </div>
 </header>
 
-<main id="main" tabindex="-1" class="wrap">
+<!-- The whole page is one arrival block: the field in the first section drives every date, day
+     and duration below it. With JavaScript off each one shows its answer at 5,000 steps a day.
+     The days rule is in INSTALL_BLOCK.md. Do not hand-edit a day count: recompute it. -->
+<main id="main" tabindex="-1" class="mp-main" data-arrive data-km="43">
 
-  <!-- HERO — a place, not a stack of buttons.
-       The old hero had no terrain, no route and no place above the fold: it sold an app. The Inca route
-       map now lies under it, warm-graded, with the 43 km route drawing itself across. -->
-  <section class="hero" style="border-top:none">
-    <!-- The terrain under the hero is the CAMINO now, not the Inca: the hero screenshot beside it is the
-         Camino (JD's hero trail, 2026-07-13 — the same trail the Play listing opens on), and a page whose
-         picture shows one trail while the ground under it is another is a page arguing with itself.
-         The free Inca Trail keeps the CTA, and the whole section below is still its 43 km. -->
-    <div class="hero-terrain" aria-hidden="true">
-      <img src="img/trailmaps/camino.webp" alt="" width="680" height="430" loading="eager" fetchpriority="high">
-      <svg class="hero-route" viewBox="0 0 1100 460" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M40 392 C 150 372, 205 300, 300 296 S 470 336, 560 268 C 650 200, 700 236, 800 176 S 980 128, 1060 84"/>
-        <circle cx="1060" cy="84" r="7"/>
-      </svg>
-    </div>
-    <div>
-      <p class="kicker">Steps you already take. Trails you always meant to walk.</p>
-      <h1>Walk the world's <span class="grn">greatest trails</span> with the steps you already take.</h1>
-      <!-- The one genuinely brilliant sentence on this site used to live ONLY inside the FAQ's JSON-LD,
-           where no human being would ever read it. It answers the only question a visitor actually has. -->
-      <!-- ONE PACE, SAID OUT LOUD (2026-07-14). 5,000 steps x the app's 0.72 m stride = 3.6 km a day, and
-           every duration on this site is computed from that one number — see KM_PER_DAY in _gen_profiles.py.
-           The cards used to run at ~5.6 km/day, a rate stated nowhere, so a reader doing exactly the 5,000
-           steps this sentence promises finished the Camino eleven weeks late. Do not reintroduce a second
-           pace to make a number look smaller. -->
-      <p class="lead">About 5,000 steps a day carries you 3.6 kilometres down a real trail. On the Camino de Santiago that is 780 kilometres of Spain, reached one village at a time &mdash; roughly seven months of ordinary days. Walk far enough and a landmark's story opens. Nothing to start, no account, no GPS.</p>
-      <div class="cta cta-row">
-        <a class="btn" href="#get">Start the Inca Trail, free</a>
+  <section class="mp-hero">
+    <div class="wrap mp-hero-grid">
+      <div class="mp-hero-text">
+        <h1>Your everyday steps reach Machu Picchu in 12 days.</h1>
+        <p class="mp-sub">Watch Walks moves you along the real Inca Trail with the walking you already do. The whole trail is free. No pace to keep and no deadline.</p>
+
+        <div class="arrive">
+          <p class="arrive-answer" data-arrive-fallback>At 5,000 steps a day you reach Machu Picchu in <span class="arrive-when">12 days</span>.</p>
+          <div data-arrive-live hidden>
+            <label for="steps">How many steps do you walk on an ordinary day?</label>
+            <input id="steps" class="arrive-steps" data-arrive-steps type="text" inputmode="numeric" autocomplete="off" maxlength="6" value="5,000" aria-describedby="steps-hint"><span class="arrive-unit">steps a day</span>
+            <p class="arrive-answer" aria-live="polite">At <span data-arrive-echo>5,000</span> steps a day you reach Machu Picchu on <time data-arrive-date></time>.</p>
+            <p class="arrive-hint" id="steps-hint">Not sure? Most phones already count them. 5,000 is a common day.</p>
+          </div>
+        </div>
+
+        <div class="mp-cta">
+          <a class="btn btn-lg one-button" data-store="auto" data-ct="home_hero" href="get.html">Start walking to Machu Picchu</a>
+          <div class="badges">
+            <a class="badge badge-ios" data-store="ios" href="https://apps.apple.com/app/apple-store/id6787276123?pt=129119775&amp;ct=home_hero&amp;mt=8"><img src="img/badges/app-store.svg" alt="Download on the App Store" width="144" height="48"></a>
+            <a class="badge badge-android" data-store="android" href="https://play.google.com/store/apps/details?id=com.watchwalks.companion&amp;referrer=utm_source%3Dwatchwalks.com%26utm_medium%3Dwebsite%26utm_campaign%3Dhome_hero"><img src="img/badges/google-play.png" alt="Get it on Google Play" width="186" height="72"></a>
+            <p class="install-qr"><img src="img/badges/qr-get.svg" alt="" width="76" height="76"> On a computer? Point your phone camera here.</p>
+          </div>
+          <p class="install-note">Works with your phone alone. A watch is optional. <a href="get.html">Apple Watch, Wear OS and Garmin</a></p>
+        </div>
       </div>
-      <p class="hero-note">On Garmin, Wear OS and Apple Watch, with a free iPhone or Android companion. <a href="trails.html">See all 41 trails &rarr;</a></p>
-    </div>
-    <div class="hero-art">
-      <!-- UNFRAMED (BRAND §3, amended by JD 2026-07-13). This is the screenshot, full stop: no device
-           mockup, and above all no CSS-drawn bezel. It stands on a .shot-plate — the trail's own gold
-           washed into the paper, the contour motif behind it, a warm shadow under it — which is what
-           stops a cream capture dissolving into cream paper. Do not "fix" it by putting a border back.
-           The shots are real captures of the real app, seeded on the Camino (470 of 780 km, day 79).
-           They are the SAME captures the App Store set is built from (store_frames/src_ios), converted by
-           _shots_to_web.py — the site and the stores show one walker, on one trail, at one pace. Re-shoot
-           the site's own set with ./_shoot_web.sh; either way, LOOK at the .webp before you ship it. -->
-      <figure class="shot-plate hero-plate" style="--tc:#FBC647">
-        <img class="shot" src="img/shot-journey.webp" width="720" height="1564" alt="The Watch Walks app on the Camino de Santiago: 470 km of 780 walked, day 79, with the elevation profile of the road ahead and the route drawn across a satellite map" loading="eager" fetchpriority="high">
+
+      <figure class="mp-photo">
+        <picture>
+          <source media="(max-width: 899px)" srcset="img/home/machu-picchu-800.webp" width="800" height="534">
+          <img src="img/home/machu-picchu-1200.webp" width="1200" height="800" alt="The stone terraces and walls of Machu Picchu on their ridge, with the peak of Huayna Picchu rising behind" fetchpriority="high">
+        </picture>
+        <figcaption>Machu Picchu, 43 km from the start. Photo by Draceane, <a href="attribution.html">CC BY-SA 4.0</a></figcaption>
       </figure>
     </div>
   </section>
 
-  <!-- The catalogue is the proof. These are counted, not estimated: 41 trails, 28,460 km and 1,117 landmarks
-       are the sum of the shipping catalogue (watchwalks-ios GeneratedTrails.swift == SampleData.kt).
-       2026-07-16: the tiles still read 36 / 28,421 / 1,091 — bare numbers in a span, so every grep for
-       "36 trails" or "42 trails" missed them while the rest of the site was updated twice. The most
-       prominent number on the site was five trails stale. Re-count from SampleData, do not edit by hand.
-       The 3 fictional African trails were de-listed and Kilimanjaro (Lemosho) + GR R2 added; the earlier
-       28,131 was this sum with the High Atlas counted at 110 km when the app ships it at 303.
-       2026-07-17: 28,250 -> 28,460. The delta is exactly 210, which is inca-road 600 -> 810 — the trail
-       was published at a length its own drawn line could not walk (crow-flight floor 505 km), so JD
-       re-published it at the routed 810. ONE trail moving retunes the headline number of the whole site,
-       which is precisely why `verify_web_parity.py` now counts this from the master instead of trusting
-       the span. It caught this; a human would not have.
-       2026-07-17 (later): 28,460 -> 28,404 and 1,117 -> 1,111. Both deltas are fully accounted for, which
-       is the only reason to trust them: the -56 km is EXACTLY alpamayo 120 -> 64 (its OSM relation measures
-       63.5; the 120 was a published total the tooling had rescaled the ladder to fit), and the -6 landmarks
-       are alpamayo 16 -> 11 plus the Nile's Toshka Lakes, dropped because the real lakes sit 124 km out in
-       the Western Desert and no coordinate puts them on the river. The alpamayo half had been live and
-       WRONG on this site since its rebuild — the app was corrected, the site was never regenerated. -->
-  <section class="stats reveal" style="border-top:none;padding:0" aria-label="What is in Watch Walks">
-    <div class="stat"><span class="stat-n">41</span><span class="stat-l">real trails, seven continents</span></div>
-    <div class="stat"><span class="stat-n">28,404</span><span class="stat-l">kilometres of route</span></div>
-    <div class="stat"><span class="stat-n">1,111</span><span class="stat-l">landmarks with a story</span></div>
-    <!-- This tile used to read "One — free trail to start". Three tiles about the world and a fourth about
-         the price tag: that is selling on price, and JD pulled the same line out of the App Store listing.
-         The Pacific Crest is the longest trail in the catalogue (SampleData.kt: 4,265 km) and it is the one
-         a person actually wants to hear about. The free trail is still stated as a FACT further down the
-         page and on every trail card — it just does not lead. -->
-    <div class="stat"><span class="stat-n">4,265</span><span class="stat-l">kilometres on the Pacific Crest, the longest</span></div>
-  </section>
-
-  <!-- 1. WHY IT'S MOTIVATING — story cards, milestone photos, medals, targets -->
-  <section id="why">
-    <span class="eyebrow">Why you'll keep coming back</span>
-    <!-- "About two weeks": 43 km at the site's ONE pace — 5,000 steps x 0.72 m = 3.6 km a day — is 12 days.
-         Same number as the lead above and as every card on trails.html. -->
-    <h2>43 km of Inca stone. 12 landmarks. About two weeks, at 5,000 steps a day.</h2>
-    <p class="sub">The step counter you already have only ever shows a number. Watch Walks turns that number into somewhere real, and gives you a reason to keep walking.</p>
-
-
-
-
-
-
-
-
-
-
-
-
-<!-- GEN:inca-profile — built by _gen_profiles.py. Do not hand-edit; edit the generator. -->
-    <figure class="why-prof" style="--tc:#F4B04A">
-      <div class="prof-wrap">
-        <svg class="prof-svg" viewBox="0 0 900 190" preserveAspectRatio="none" role="img" aria-label="Elevation profile of the Inca Trail: it climbs from 2,847 metres to a high point of 4,206 metres, then falls through two lower passes to Machu Picchu at 2,440 metres over 43 kilometres.">
-          <path class="pf-fill" d="M 0.0,144.2 L 7.1,145.3 L 10.7,145.9 L 13.4,145.3 L 17.4,143.7 L 20.1,143.1 L 24.3,141.4 L 27.2,140.4 L 31.6,140.5 L 33.5,139.4 L 36.2,138.3 L 39.6,137.5 L 45.8,135.7 L 47.7,135.2 L 52.3,133.5 L 54.2,132.8 L 59.2,129.6 L 60.9,129.1 L 64.9,125.7 L 66.6,121.9 L 71.6,121.1 L 73.9,119.9 L 81.6,114.8 L 83.5,115.2 L 89.6,112.6 L 91.7,111.7 L 101.1,108.4 L 105.1,105.1 L 108.8,102.6 L 110.3,101.5 L 115.5,100.5 L 116.6,100.3 L 121.6,99.8 L 124.5,98.4 L 127.3,95.7 L 129.8,95.5 L 134.8,95.8 L 139.0,91.8 L 152.6,81.3 L 155.1,79.7 L 159.3,76.0 L 161.4,73.4 L 166.2,68.6 L 167.4,69.1 L 171.4,65.1 L 174.3,62.9 L 178.1,59.5 L 180.2,58.1 L 184.0,55.1 L 186.9,52.0 L 188.0,50.9 L 191.7,47.9 L 203.2,42.9 L 206.4,40.6 L 208.7,38.9 L 216.2,31.3 L 217.3,31.5 L 221.2,30.0 L 223.3,28.5 L 235.0,17.3 L 236.3,16.9 L 243.6,9.9 L 244.3,8.9 L 248.9,6.0 L 250.5,6.1 L 257.9,12.7 L 260.2,14.2 L 263.5,16.9 L 266.0,19.2 L 270.6,25.4 L 272.1,27.3 L 276.7,30.2 L 278.6,30.6 L 284.9,34.8 L 286.1,35.8 L 291.6,40.5 L 292.8,41.8 L 301.6,47.8 L 302.9,49.7 L 311.2,54.7 L 313.7,55.6 L 319.2,61.8 L 319.8,62.3 L 325.5,65.8 L 327.8,67.9 L 334.7,67.8 L 337.4,66.4 L 343.5,63.3 L 345.3,61.5 L 349.5,56.2 L 351.8,55.2 L 357.9,50.2 L 360.8,46.2 L 364.0,43.6 L 366.9,40.2 L 370.0,37.8 L 372.6,36.1 L 377.0,31.9 L 378.0,31.9 L 382.6,36.2 L 384.7,38.0 L 386.4,40.1 L 391.2,45.0 L 393.7,47.5 L 398.3,51.7 L 399.3,52.3 L 405.6,55.5 L 413.6,60.9 L 419.0,62.6 L 420.7,64.8 L 425.9,66.8 L 427.8,68.1 L 431.4,69.9 L 433.5,71.9 L 438.5,74.0 L 442.3,74.3 L 448.5,73.9 L 449.6,73.2 L 454.8,72.8 L 455.7,72.6 L 460.3,73.2 L 461.9,72.3 L 466.5,68.8 L 469.0,68.4 L 473.7,67.8 L 476.2,67.8 L 478.3,66.9 L 485.6,64.3 L 490.6,65.1 L 491.9,64.2 L 496.0,64.5 L 498.3,64.4 L 502.3,66.4 L 505.0,66.6 L 507.8,67.0 L 510.9,65.9 L 514.5,64.7 L 517.4,65.1 L 522.8,66.3 L 525.6,65.6 L 530.0,65.0 L 530.8,64.5 L 538.3,64.4 L 540.4,63.8 L 544.4,63.8 L 545.9,62.8 L 551.5,62.0 L 552.6,62.5 L 558.8,62.6 L 561.6,63.8 L 562.8,64.9 L 567.4,67.0 L 569.5,70.4 L 573.9,75.3 L 575.4,77.4 L 579.8,84.3 L 581.4,86.9 L 586.7,92.2 L 588.3,93.2 L 594.4,99.2 L 596.1,100.8 L 600.9,101.9 L 602.0,103.8 L 606.6,109.4 L 609.9,110.1 L 612.8,111.4 L 616.4,114.1 L 619.7,115.4 L 620.8,115.7 L 625.2,119.4 L 626.7,118.5 L 630.6,120.7 L 635.9,123.1 L 639.4,125.9 L 642.1,125.6 L 647.0,127.6 L 649.3,128.0 L 653.7,129.8 L 654.7,130.8 L 659.5,132.2 L 661.8,132.3 L 665.8,133.9 L 667.3,132.8 L 671.4,134.9 L 674.2,136.0 L 678.1,137.1 L 680.9,138.6 L 683.6,140.9 L 686.5,140.7 L 690.9,144.9 L 693.4,148.2 L 696.8,150.3 L 698.7,151.6 L 703.9,151.9 L 706.0,152.3 L 710.8,157.1 L 712.3,156.7 L 718.1,159.7 L 719.8,159.1 L 724.0,163.4 L 725.4,162.0 L 728.0,163.5 L 732.6,163.6 L 735.9,162.3 L 739.0,161.4 L 740.9,161.4 L 744.7,162.9 L 746.8,161.9 L 751.6,163.2 L 753.7,162.4 L 757.9,164.4 L 758.5,163.6 L 764.0,164.0 L 765.6,166.3 L 770.7,165.0 L 774.0,165.0 L 778.6,166.1 L 780.9,166.5 L 783.6,165.9 L 787.2,168.9 L 791.2,168.9 L 793.5,172.7 L 797.4,181.5 L 798.5,184.0 L 803.5,169.9 L 806.2,170.4 L 810.6,168.2 L 812.1,165.1 L 816.7,166.9 L 817.3,167.1 L 822.8,162.8 L 824.7,160.8 L 831.8,160.1 L 832.4,159.7 L 837.2,159.3 L 839.5,159.1 L 843.7,161.7 L 845.2,161.4 L 849.3,164.4 L 850.6,164.1 L 856.7,169.2 L 859.0,168.7 L 865.0,171.3 L 866.3,171.7 L 874.5,176.0 L 881.0,180.0 L 885.6,184.1 L 887.4,186.1 L 890.4,188.0 L 900.0,185.6 L 900.0,190.0 L 0,190.0 Z"/>
-          <path class="pf-line" d="M 0.0,144.2 L 7.1,145.3 L 10.7,145.9 L 13.4,145.3 L 17.4,143.7 L 20.1,143.1 L 24.3,141.4 L 27.2,140.4 L 31.6,140.5 L 33.5,139.4 L 36.2,138.3 L 39.6,137.5 L 45.8,135.7 L 47.7,135.2 L 52.3,133.5 L 54.2,132.8 L 59.2,129.6 L 60.9,129.1 L 64.9,125.7 L 66.6,121.9 L 71.6,121.1 L 73.9,119.9 L 81.6,114.8 L 83.5,115.2 L 89.6,112.6 L 91.7,111.7 L 101.1,108.4 L 105.1,105.1 L 108.8,102.6 L 110.3,101.5 L 115.5,100.5 L 116.6,100.3 L 121.6,99.8 L 124.5,98.4 L 127.3,95.7 L 129.8,95.5 L 134.8,95.8 L 139.0,91.8 L 152.6,81.3 L 155.1,79.7 L 159.3,76.0 L 161.4,73.4 L 166.2,68.6 L 167.4,69.1 L 171.4,65.1 L 174.3,62.9 L 178.1,59.5 L 180.2,58.1 L 184.0,55.1 L 186.9,52.0 L 188.0,50.9 L 191.7,47.9 L 203.2,42.9 L 206.4,40.6 L 208.7,38.9 L 216.2,31.3 L 217.3,31.5 L 221.2,30.0 L 223.3,28.5 L 235.0,17.3 L 236.3,16.9 L 243.6,9.9 L 244.3,8.9 L 248.9,6.0 L 250.5,6.1 L 257.9,12.7 L 260.2,14.2 L 263.5,16.9 L 266.0,19.2 L 270.6,25.4 L 272.1,27.3 L 276.7,30.2 L 278.6,30.6 L 284.9,34.8 L 286.1,35.8 L 291.6,40.5 L 292.8,41.8 L 301.6,47.8 L 302.9,49.7 L 311.2,54.7 L 313.7,55.6 L 319.2,61.8 L 319.8,62.3 L 325.5,65.8 L 327.8,67.9 L 334.7,67.8 L 337.4,66.4 L 343.5,63.3 L 345.3,61.5 L 349.5,56.2 L 351.8,55.2 L 357.9,50.2 L 360.8,46.2 L 364.0,43.6 L 366.9,40.2 L 370.0,37.8 L 372.6,36.1 L 377.0,31.9 L 378.0,31.9 L 382.6,36.2 L 384.7,38.0 L 386.4,40.1 L 391.2,45.0 L 393.7,47.5 L 398.3,51.7 L 399.3,52.3 L 405.6,55.5 L 413.6,60.9 L 419.0,62.6 L 420.7,64.8 L 425.9,66.8 L 427.8,68.1 L 431.4,69.9 L 433.5,71.9 L 438.5,74.0 L 442.3,74.3 L 448.5,73.9 L 449.6,73.2 L 454.8,72.8 L 455.7,72.6 L 460.3,73.2 L 461.9,72.3 L 466.5,68.8 L 469.0,68.4 L 473.7,67.8 L 476.2,67.8 L 478.3,66.9 L 485.6,64.3 L 490.6,65.1 L 491.9,64.2 L 496.0,64.5 L 498.3,64.4 L 502.3,66.4 L 505.0,66.6 L 507.8,67.0 L 510.9,65.9 L 514.5,64.7 L 517.4,65.1 L 522.8,66.3 L 525.6,65.6 L 530.0,65.0 L 530.8,64.5 L 538.3,64.4 L 540.4,63.8 L 544.4,63.8 L 545.9,62.8 L 551.5,62.0 L 552.6,62.5 L 558.8,62.6 L 561.6,63.8 L 562.8,64.9 L 567.4,67.0 L 569.5,70.4 L 573.9,75.3 L 575.4,77.4 L 579.8,84.3 L 581.4,86.9 L 586.7,92.2 L 588.3,93.2 L 594.4,99.2 L 596.1,100.8 L 600.9,101.9 L 602.0,103.8 L 606.6,109.4 L 609.9,110.1 L 612.8,111.4 L 616.4,114.1 L 619.7,115.4 L 620.8,115.7 L 625.2,119.4 L 626.7,118.5 L 630.6,120.7 L 635.9,123.1 L 639.4,125.9 L 642.1,125.6 L 647.0,127.6 L 649.3,128.0 L 653.7,129.8 L 654.7,130.8 L 659.5,132.2 L 661.8,132.3 L 665.8,133.9 L 667.3,132.8 L 671.4,134.9 L 674.2,136.0 L 678.1,137.1 L 680.9,138.6 L 683.6,140.9 L 686.5,140.7 L 690.9,144.9 L 693.4,148.2 L 696.8,150.3 L 698.7,151.6 L 703.9,151.9 L 706.0,152.3 L 710.8,157.1 L 712.3,156.7 L 718.1,159.7 L 719.8,159.1 L 724.0,163.4 L 725.4,162.0 L 728.0,163.5 L 732.6,163.6 L 735.9,162.3 L 739.0,161.4 L 740.9,161.4 L 744.7,162.9 L 746.8,161.9 L 751.6,163.2 L 753.7,162.4 L 757.9,164.4 L 758.5,163.6 L 764.0,164.0 L 765.6,166.3 L 770.7,165.0 L 774.0,165.0 L 778.6,166.1 L 780.9,166.5 L 783.6,165.9 L 787.2,168.9 L 791.2,168.9 L 793.5,172.7 L 797.4,181.5 L 798.5,184.0 L 803.5,169.9 L 806.2,170.4 L 810.6,168.2 L 812.1,165.1 L 816.7,166.9 L 817.3,167.1 L 822.8,162.8 L 824.7,160.8 L 831.8,160.1 L 832.4,159.7 L 837.2,159.3 L 839.5,159.1 L 843.7,161.7 L 845.2,161.4 L 849.3,164.4 L 850.6,164.1 L 856.7,169.2 L 859.0,168.7 L 865.0,171.3 L 866.3,171.7 L 874.5,176.0 L 881.0,180.0 L 885.6,184.1 L 887.4,186.1 L 890.4,188.0 L 900.0,185.6" vector-effect="non-scaling-stroke"/>
-          <line class="pf-drop" x1="249.1" y1="0"
-                x2="249.1" y2="190" vector-effect="non-scaling-stroke"/>
-        </svg>
-        <span class="prof-peak" style="left:27.7%"><b>4,206 m</b><em>high point</em></span>
-      </div>
-      <div class="prof-axis" aria-hidden="true"><span>KM82 Piscacucho &middot; 2,847 m</span><span>Machu Picchu &middot; 43 km</span></div>
-      <figcaption>This is the Inca Trail, actually measured: the long climb out of the Urubamba valley, the
-        high pass, then the drop through cloud forest to Machu&nbsp;Picchu. Sampled from a public 30&nbsp;m
-        elevation model along the real route &mdash; we read the highest pass at 4,206&nbsp;m against a
-        published 4,215&nbsp;m.</figcaption>
-    </figure>
-<!-- /GEN:inca-profile -->
-
-    <!-- story cards + milestone photos -->
-    <div class="feature-row">
-      <div class="feature-text">
-        <span class="feat-eyebrow">Story cards and real photos</span>
-        <h3>Reach a landmark, and its story opens.</h3>
-        <p>Every famous place along the route has a card waiting for you. Walk far enough to reach it and the card opens, with a few warm words about where you are standing and a real photograph of the spot. The Romanesque church at Fr&oacute;mista, the medieval streets of Carri&oacute;n de los Condes, the coloured light of Le&oacute;n cathedral — you collect a trail one place at a time, and the cards are yours to keep.</p>
-      </div>
-      <div class="feature-art">
-        <!-- UNFRAMED, and the caption is the frame's job done properly. The picture must never say a
-             different thing from the paragraph beside it: this shot is the Camino, so the paragraph names
-             Camino landmarks — and it names the three that are ACTUALLY on screen (Frómista and Carrión
-             on the spine, León in the open card). Re-shoot the picture, re-read this sentence. -->
-        <figure class="shot-plate captioned" style="--tc:#FBC647">
-          <img class="shot" src="img/shot-story.webp" width="720" height="1330" alt="A story card open in the Watch Walks app: León, 447 km along the Camino, with a photograph of its Gothic cathedral, the photographer's credit, and a few lines about the stained glass and the Roman walls" loading="lazy">
-          <figcaption class="shot-cap">Le&oacute;n cathedral, 447 km along the Camino. You walked every one of them.</figcaption>
-        </figure>
-      </div>
-    </div>
-
-    <!-- medals -->
-    <div class="feature-row reverse">
-      <div class="feature-text">
-        <span class="feat-eyebrow">Medals and feats</span>
-        <h3>Something to earn on every walk.</h3>
-        <p>Build a walking streak, rack up your best day, climb your lifetime distance, and finish trails to earn a unique medal for each one. Small feats celebrate the little wins along the way. There is always a next one just ahead, so an ordinary day out still moves something forward.</p>
-      </div>
-      <div class="feature-art">
-        <!-- The alt text used to promise "the Camino de Santiago medal earned in gold", and then "the
-             Walk the Nile medal". Describe the picture you HAVE: since the wall was reworked the EARNED
-             medals lead it, so the tiles at the top are the ones this walker has actually conquered, each
-             carrying the prestige it was struck with (Trailhead, Wayfarer — a locked medal reads "Finish
-             to earn" instead). Name what is on screen, and re-check it every time the shot is re-taken. -->
-        <figure class="shot-plate captioned" style="--tc:#E0A52E">
-          <img class="shot" src="img/shot-medals.webp" width="720" height="1564" alt="The Watch Walks medal wall: the earned medals lead it, die-cut on ribbons and struck in bronze, silver and gold — the Annapurna Circuit, the GR20, the John Muir Trail and the Larapinta Trail — each with the prestige the walker earned on it" loading="lazy">
-          <figcaption class="shot-cap">Twelve trails finished, 3,243 km walked. Every trail has a medal of its own.</figcaption>
-        </figure>
-      </div>
-    </div>
-
-    <!-- story cards as keepsakes -->
-    <p class="postcards-intro">Every landmark you reach leaves you a postcard, a few words about the place you just walked past.</p>
-    <!-- A real postcard: a photo well, a perforated stamp and a franked postmark rule. It used to be three
-         text divs with a 1px DASHED SQUARE where the stamp should be. The landmark photographs drop into
-         .pc-photo when they land; nothing else about this markup changes. -->
-    <div class="postcards">
-      <div class="postcard reveal">
-        <div class="pc-photo">
-          <div class="pc-contour"></div>
-          <div class="pc-stamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18 L9 7 L13 13 L16 9 L21 18"/></svg></div>
+  <section class="mp-section mp-tint" id="how">
+    <div class="wrap">
+      <h2>On the Inca Trail you arrive somewhere almost every day.</h2>
+      <p class="sub">There are 11 places between the start and Machu Picchu. Each time you reach one, your phone tells you and its story opens.</p>
+      <div class="places-grid">
+        <div>
+          <p class="places-pace">At <span data-arrive-echo>5,000</span> steps a day:</p>
+          <ol class="places">
+            <li data-km="5"><span class="p-day" data-arrive-day>Day 2</span><span class="p-name">Llactapata</span><span class="p-km">5 km</span></li>
+            <li data-km="12"><span class="p-day" data-arrive-day>Day 4</span><span class="p-name">Wayllabamba</span><span class="p-km">12 km</span></li>
+            <li data-km="16"><span class="p-day" data-arrive-day>Day 5</span><span class="p-name">Llulluchapampa</span><span class="p-km">16 km</span></li>
+            <li data-km="19"><span class="p-day" data-arrive-day>Day 6</span><span class="p-name">Dead Woman&rsquo;s Pass</span><span class="p-km">19 km</span></li>
+            <li data-km="22"><span class="p-day" data-arrive-day>Day 7</span><span class="p-name">Pacaymayo</span><span class="p-km">22 km</span></li>
+            <li data-km="26"><span class="p-day" data-arrive-day>Day 8</span><span class="p-name">Runkurakay</span><span class="p-km">26 km</span></li>
+            <li data-km="28"><span class="p-day" data-arrive-day>Day 8</span><span class="p-name">Runkurakay Pass</span><span class="p-km">28 km</span></li>
+            <li data-km="31"><span class="p-day" data-arrive-day>Day 9</span><span class="p-name">Phuyupatamarca</span><span class="p-km">31 km</span></li>
+            <li data-km="37"><span class="p-day" data-arrive-day>Day 11</span><span class="p-name">Wi&ntilde;ay Wayna</span><span class="p-km">37 km</span></li>
+            <li data-km="41"><span class="p-day" data-arrive-day>Day 12</span><span class="p-name">Sun Gate</span><span class="p-km">41 km</span></li>
+            <li data-km="43" class="is-end"><span class="p-day" data-arrive-day>Day 12</span><span class="p-name">Machu Picchu</span><span class="p-km">43 km</span></li>
+          </ol>
         </div>
-        <div class="pc-body">
-          <div class="pc-name">KM82 Piscacucho</div>
-          <div class="pc-loc">The start &middot; 0 km</div>
-          <div class="pc-story">You shoulder your pack as the permit gate swings open. Forty-three kilometres of Inca stone lie ahead, and the road to Machu Picchu begins.</div>
+        <div>
+          <p class="story-lead">This is the story that opens at the third place.</p>
+          <figure class="story" data-km="16">
+            <img src="img/home/llulluchapampa-720.webp" width="720" height="540" loading="lazy" alt="A stone path climbing through scrub at Llulluchapampa, with a snow-streaked Andean peak across the valley">
+            <div class="story-body">
+              <p class="story-when"><span data-arrive-day>Day 5</span>, 16 km walked</p>
+              <p class="story-name">Llulluchapampa</p>
+              <p class="story-text">At 3,800 m, Llulluchapampa is a high meadow camp set close to the tree line, the last open ground before Dead Woman&rsquo;s Pass. The thin air makes it a demanding place to rest. Above it rises the steepest stone stairway on the whole trail.</p>
+              <figcaption class="story-credit">Photo by Josefito123, Wikimedia Commons, <a href="attribution.html">CC BY-SA 4.0</a></figcaption>
+            </div>
+          </figure>
         </div>
-      </div>
-      <div class="postcard reveal">
-        <div class="pc-photo">
-          <div class="pc-contour"></div>
-          <div class="pc-stamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 V9"/><path d="M6 13 h12"/><circle cx="12" cy="6" r="3"/></svg></div>
-        </div>
-        <div class="pc-body">
-          <div class="pc-name">Runkurakay</div>
-          <div class="pc-loc">26 km in</div>
-          <div class="pc-story">A round stone watchtower once guarded this pass. Just beyond it clings Sayacmarca, the &lsquo;inaccessible town&rsquo;, on a sheer cliff edge.</div>
-        </div>
-      </div>
-      <div class="postcard reveal">
-        <div class="pc-photo">
-          <div class="pc-contour"></div>
-          <div class="pc-stamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="11" r="4"/><path d="M12 3v2M12 17v2M4 11h2M18 11h2M6 5l1.5 1.5M16.5 16.5L18 18M18 5l-1.5 1.5M7.5 16.5L6 18"/></svg></div>
-        </div>
-        <div class="pc-body">
-          <div class="pc-name">Sun Gate</div>
-          <div class="pc-loc">41 km in</div>
-          <div class="pc-story">Step through Inti Punku and there it is, Machu Picchu spread in stone far below, exactly as the Inca framed it.</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- targets -->
-    <div class="grid3 why-cards">
-      <div class="card">
-        <span class="feat-eyebrow">Pace targets</span>
-        <h3>Finish by the date you pick.</h3>
-        <p>Set a finish date and Watch Walks works out the daily pace to get you there, then quietly tracks whether you are ahead or behind.</p>
-      </div>
-      <div class="card">
-        <span class="feat-eyebrow">A living map</span>
-        <h3>See exactly where you are.</h3>
-        <p>Follow your progress along the real route on an offline satellite map. Watch the landmarks behind you fill in, and the ones ahead draw closer.</p>
-      </div>
-      <div class="card">
-        <span class="feat-eyebrow">Walk it your way</span>
-        <h3>Every step counts.</h3>
-        <p>No GPS, no workout to start, nothing to carry. Your normal day of walking is the journey, whether you are commuting, on errands or out for a proper hike.</p>
       </div>
     </div>
   </section>
 
-
-  <!-- 2. COMPATIBILITY -->
-  <section id="compatibility">
-    <span class="eyebrow">Compatibility</span>
-    <h2>It works with the watch and phone you already wear.</h2>
-    <p class="sub">Watch Walks runs on Garmin, Wear OS and Apple Watch, and it can read your steps from Apple Health or Health Connect, so most popular devices are already covered.</p>
-    <!-- A specification is a list, not four identical boxes. This section was one of six card grids on
-         the page; BRAND §3 rules out the symmetric card grid outright. -->
-    <dl class="spec">
-      <div>
-        <dt>Garmin</dt>
-        <dd>Forerunner, Fenix, Venu, Vivoactive, Epix, Instinct and more, through the Connect IQ store. The trail runs on the watch itself. <a href="setup-garmin.html">Garmin setup guide &rarr;</a></dd>
-      </div>
-      <div>
-        <dt>Apple</dt>
-        <dd>iPhone with Apple Watch (watchOS 10 and later). Steps come from Apple Health. <a href="setup-apple.html">Apple setup guide &rarr;</a></dd>
-      </div>
-      <div>
-        <dt>Android and Wear OS</dt>
-        <dd>Any Android phone, plus Wear OS watches like Samsung Galaxy Watch, Google Pixel Watch, TicWatch and OnePlus Watch. <a href="setup-wearos.html">Wear OS setup guide &rarr;</a></dd>
-      </div>
-      <div>
-        <dt>Health Connect</dt>
-        <dd>On Android, pull your steps in from Fitbit, Samsung Health, Google Fit, Garmin Connect and more. <a href="compatibility.html#health-connect">See the sources &rarr;</a></dd>
-      </div>
-    </dl>
-
-    <!-- Health Connect step sources -->
-    <div class="hc-band">
-      <h3 class="hc-title">Steps can flow in from apps you already use</h3>
-      <p class="sub" style="margin-bottom:16px">On Android, Watch Walks reads your daily step total from Health Connect, so whatever writes your steps there can carry you down the trail. Common sources include:</p>
-      <ul class="hc-list">
-        <li>Fitbit</li>
-        <li>Samsung Health</li>
-        <li>Google Fit</li>
-        <li>Garmin Connect</li>
-        <li>Oura</li>
-        <li>Withings</li>
-        <li>Peloton</li>
-        <li>Pixel Watch</li>
+  <section class="mp-section">
+    <div class="wrap">
+      <h2>Slow days still count.</h2>
+      <p class="sub">At 3,000 steps a day the same trail takes 20 days and still ends at Machu Picchu. A day with no walking costs you nothing. The trail waits where you stopped.</p>
+      <ul class="paces" aria-label="Days to Machu Picchu at three paces">
+        <li><span class="pace-label"><b>8,000</b> steps a day</span><span class="pace-line"><span style="width:40%"></span><em style="left:40%">8 days</em></span></li>
+        <li><span class="pace-label"><b>5,000</b> steps a day</span><span class="pace-line"><span style="width:60%"></span><em style="left:60%">12 days</em></span></li>
+        <li><span class="pace-label"><b>3,000</b> steps a day</span><span class="pace-line"><span style="width:100%"></span><em style="left:100%">20 days</em></span></li>
       </ul>
-      <p class="hc-note">This list is set by Health Connect, not by us, and can change over time. Watch Walks reads whatever step data an app writes to Health Connect. We cannot control or guarantee which apps that includes. Apple devices use Apple Health instead, and Garmin watches run the trail on the watch directly.</p>
-    </div>
-    <p class="sub" style="margin-top:22px"><a href="compatibility.html">See the full list of compatible devices &rarr;</a></p>
-  </section>
-
-
-  <!-- HOW IT WORKS -->
-  <section id="how">
-    <span class="eyebrow">How it works</span>
-    <h2>Set it once. Then just live your life.</h2>
-    <p class="sub">Walk your everyday life, and wake up somewhere legendary.</p>
-    <!-- Step 2 is the whole product, so it is the big card. Three equal boxes said all three steps
-         mattered equally; the middle one is the one you never have to do. The order stays 1, 2, 3:
-         the first attempt hoisted step 2 to the front and the page read "2, 1, 3". -->
-    <div class="grid-steps">
-      <div class="card"><div class="n">1</div><h3>Get it on your watch or phone</h3><p>Install Watch Walks on Garmin, Wear OS, Apple Watch, or as a free iPhone or Android app. The Inca Trail is free everywhere.</p></div>
-      <div class="card hero-card"><div class="n">2</div><h3>Walk as normal. That is the whole method.</h3><p>Nothing to start, nothing to record, nothing to carry. Your commute, the shops, the dog, a proper hike: it all counts. Check in whenever you like to see how far you have come and what is waiting ahead. About 5,000 steps a day is 3.6 kilometres of Inca stone.</p></div>
-      <div class="card"><div class="n">3</div><h3>Collect the landmarks</h3><p>Pass each milestone and a short story of the place opens, with a real photo, all the way to the finish.</p></div>
+      <p class="paces-foot">No GPS. Nothing to start and nothing to record. Watch Walks reads the step count your phone already keeps.</p>
     </div>
   </section>
 
-  <!-- TRAILS -->
-  <section id="trails">
-    <span class="eyebrow">The trails</span>
-    <h2>From Peru to New Zealand, the world's greatest walks.</h2>
-    <!-- The old copy led with the price: "Walk the whole Inca Trail free first. If you love it, buy any
-         other trail once…", and closed with "Buy one once and it is yours forever." The pricing FACTS are
-         still here, in one plain sentence, because a person deciding what to walk needs them — they just no
-         longer do the selling. Lead with the place. (JD, 2026-07-14; same call as the App Store listing.) -->
-    <p class="sub">Dozens of legendary trails, each a complete journey from start to finish with its own offline <b>satellite map</b>: 43 km of Inca stone, 780 km of Spain, 4,265 km of the Pacific Crest. The Inca Trail is free; every other trail is a one-time purchase, yours to keep, with no subscription. Reach the finish and the trail is still yours to walk again, or in reverse, climbing a rank on its medal each time.</p>
-    <!-- Twelve trails once shared one identical mountain glyph, in one identical green: the exact
-         UNIFORM tell BRAND §11 rules out ("if two trails look interchangeable, the refresh is not
-         done"). Each row now carries that trail's own satellite route map and its own identity
-         colour, both already generated and both already used on the trails page. -->
-    <div class="trails">
-      <div class="trail" style="--tc:#F4B04A"><img class="t-map" src="img/trailmaps/inca-trail.webp" width="680" height="430" alt="" loading="lazy"><div><div class="t-name">Inca Trail</div><div class="t-meta">Peru &middot; 43 km</div></div><span class="tag free">Free</span></div>
-      <div class="trail" style="--tc:#FBC647"><img class="t-map" src="img/trailmaps/camino.webp" width="680" height="430" alt="" loading="lazy"><div><div class="t-name">Camino de Santiago</div><div class="t-meta">Spain &middot; 780 km</div></div><span class="tag price">Paid</span></div>
-      <div class="trail" style="--tc:#AB8936"><img class="t-map" src="img/trailmaps/tour-du-mont-blanc.webp" width="680" height="430" alt="" loading="lazy"><div><div class="t-name">Tour du Mont Blanc</div><div class="t-meta">Alps &middot; 170 km</div></div><span class="tag price">Paid</span></div>
-      <div class="trail" style="--tc:#925A45"><img class="t-map" src="img/trailmaps/west-highland-way.webp" width="680" height="430" alt="" loading="lazy"><div><div class="t-name">West Highland Way</div><div class="t-meta">Scotland &middot; 154 km</div></div><span class="tag price">Paid</span></div>
-      <div class="trail" style="--tc:#C7472F"><img class="t-map" src="img/trailmaps/shikoku.webp" width="680" height="430" alt="" loading="lazy"><div><div class="t-name">Shikoku Pilgrimage</div><div class="t-meta">Japan &middot; 1,200 km</div></div><span class="tag price">Paid</span></div>
-      <div class="trail" style="--tc:#D6692E"><img class="t-map" src="img/trailmaps/bibbulmun.webp" width="680" height="430" alt="" loading="lazy"><div><div class="t-name">Bibbulmun Track</div><div class="t-meta">Australia &middot; 1,000 km</div></div><span class="tag price">Paid</span></div>
-      <div class="trail" style="--tc:#997848"><img class="t-map" src="img/trailmaps/length-of-britain.webp" width="680" height="430" alt="" loading="lazy"><div><div class="t-name">Length of Britain</div><div class="t-meta">UK &middot; 1,745 km</div></div><span class="tag price">Paid</span></div>
-      <div class="trail" style="--tc:#49C6A0"><img class="t-map" src="img/trailmaps/te-araroa.webp" width="680" height="430" alt="" loading="lazy"><div><div class="t-name">Te Araroa</div><div class="t-meta">New Zealand &middot; 3,000 km</div></div><span class="tag price">Paid</span></div>
-      <div class="trail" style="--tc:#439D58"><img class="t-map" src="img/trailmaps/appalachian.webp" width="680" height="430" alt="" loading="lazy"><div><div class="t-name">Appalachian Trail</div><div class="t-meta">USA &middot; 3,536 km</div></div><span class="tag price">Paid</span></div>
-      <div class="trail" style="--tc:#4FB3C0"><img class="t-map" src="img/trailmaps/pacific-crest.webp" width="680" height="430" alt="" loading="lazy"><div><div class="t-name">Pacific Crest Trail</div><div class="t-meta">USA &middot; 4,265 km</div></div><span class="tag price">Paid</span></div>
-      <div class="trail" style="--tc:#6CC6B7"><img class="t-map" src="img/trailmaps/kungsleden.webp" width="680" height="430" alt="" loading="lazy"><div><div class="t-name">Kungsleden</div><div class="t-meta">Sweden &middot; 440 km</div></div><span class="tag price">Paid</span></div>
-      <div class="trail" style="--tc:#8A592E"><img class="t-map" src="img/trailmaps/nakasendo.webp" width="680" height="430" alt="" loading="lazy"><div><div class="t-name">Nakasendo Way</div><div class="t-meta">Japan &middot; 530 km</div></div><span class="tag price">Paid</span></div>
-    </div>
-    <p class="sub" style="margin-top:14px;font-size:15px">Forty-one trails and growing, on all seven continents &mdash; the Appalachian, the Nakasendo, the last degree of latitude to the South Pole.</p>
-    <div class="cta-row" style="margin-top:20px">
-      <a class="btn" href="trails.html">See the trails</a>
+  <section class="mp-section mp-tint">
+    <div class="wrap">
+      <h2>Where next</h2>
+      <p class="sub">After Machu Picchu there are 40 more real trails. Each one takes as long as it takes.</p>
+      <div class="next-grid">
+        <figure class="next-shot">
+          <img src="img/home/camino-in-app-640.webp" width="640" height="452" loading="lazy" alt="The Watch Walks app on the Camino de Santiago: day 79, 470 km of 780 km walked, 4.4 km to Hospital de &Oacute;rbigo, above the elevation profile of the road ahead">
+          <figcaption>The Camino in the app, 470 km in.</figcaption>
+        </figure>
+        <div>
+          <p class="places-pace">At <span data-arrive-echo>5,000</span> steps a day:</p>
+          <ul class="next-list">
+            <li data-km="43"><a href="trails/inca-trail.html"><span class="n-name">Inca Trail</span><span class="n-time" data-arrive-span>12 days</span><span class="n-meta">Peru, 43 km. Free</span></a></li>
+            <li data-km="170"><a href="trails/tour-du-mont-blanc.html"><span class="n-name">Tour du Mont Blanc</span><span class="n-time" data-arrive-span>48 days</span><span class="n-meta">The Alps, 170 km. Bought once</span></a></li>
+            <li data-km="780"><a href="trails/camino-de-santiago.html"><span class="n-name">Camino de Santiago</span><span class="n-time" data-arrive-span>about 7 months</span><span class="n-meta">Spain, 780 km. Bought once</span></a></li>
+            <li data-km="3536"><a href="trails/appalachian-trail.html"><span class="n-name">Appalachian Trail</span><span class="n-time" data-arrive-span>about 2 years 8 months</span><span class="n-meta">United States, 3,536 km. Bought once</span></a></li>
+          </ul>
+          <p class="next-terms">Each trail is bought once. No subscription.</p>
+          <p>Prices are shown in the app in your own currency.</p>
+          <p class="next-links">
+            <a class="textlink" href="trails.html">See all 41 trails</a>
+            <a class="textlink" href="how-many-steps.html">How many steps is each trail?</a>
+            <a class="textlink" href="virtual-walking-challenges.html">Virtual walking challenges, at your own pace</a>
+          </p>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- COMPANION
-       This section used to be the FOURTH telling of the same four promises: a headline that re-listed
-       map / story / medal, a subhead that re-listed map / story / medal, and then six bullets that
-       re-listed map / story / medal / offline / private. Every one of those had already been made, with
-       a picture, further up the page. A visitor would not have missed a word of it.
-       What is actually NEW here is the relationship between the two devices: the watch does the walking,
-       the phone is optional, and skipping the phone costs you nothing. That is all this section says now. -->
-  <section id="companion">
-    <span class="eyebrow">Companion app</span>
-    <h2>The watch does the walking. The phone is where you sit and look at it.</h2>
-    <p class="sub">The free companion app for <b>Android and iPhone</b> is the big screen for everything above: the map, the landmark stories, the medal wall. It is optional. Your trail keeps counting whether you open it or not.</p>
-    <ul class="feat">
-      <li><b>You never have to open it.</b> The watch counts your steps on its own. The phone app pulls your progress across over Bluetooth whenever you do open it, or when you tap Sync.</li>
-      <li><b>It is free, on both platforms</b>, and it is not a second purchase. A trail you buy is yours on the watch and the phone, on the same store account.</li>
-      <li><b>It works with no signal.</b> Each trail's map downloads once, so the app is just as useful in a valley in the Andes as it is on the sofa.</li>
-    </ul>
-  </section>
-
+  <div class="wrap">
   <!-- PRIVACY -->
   <section id="privacy" class="privacy-band">
     <span class="eyebrow">Built for privacy</span>
@@ -424,97 +233,24 @@
       </div>
     </div>
   </section>
+  </div>
 
-  <!-- FAQ (short) -->
-  <section id="faq">
-    <span class="eyebrow">Questions</span>
-    <h2>The things people ask before they start.</h2>
-    <p class="sub">Short, honest answers. If yours isn't here, <a href="contact.html">send us a message</a> and a real person will reply. There are more in the <a href="faq.html">full questions page</a>.</p>
-    <!-- Six questions in six identical boxes was the most default block on the page. A question and its
-         answer are prose: set them as prose, in two columns, separated by a hairline. -->
-    <dl class="qa">
-      <div>
-        <dt>Is it a subscription?</dt>
-        <dd>No. The Inca Trail is free, and every other trail is a one-time purchase. Buy a trail once and it's yours to keep, with no recurring charge.</dd>
-      </div>
-      <div>
-        <dt>Do I need to carry my phone, or keep the app open?</dt>
-        <dd>No. On Garmin and Wear OS the watch app counts on its own, so just open it now and then. On Apple Watch it reads your steps from Apple Health automatically.</dd>
-      </div>
-      <div>
-        <dt>Does it work offline on the trail?</dt>
-        <dd>Yes. Each trail's map downloads once, then needs no signal. Your steps keep counting whether you're online or not.</dd>
-      </div>
-      <div>
-        <dt>Which watches work?</dt>
-        <dd>Garmin (Connect IQ), Wear OS watches like Samsung Galaxy Watch and Google Pixel Watch, and Apple Watch (Series 4 and later on watchOS 10+). See the <a href="compatibility.html">compatible devices</a>.</dd>
-      </div>
-      <div>
-        <dt>Where do my steps come from?</dt>
-        <dd>From your watch, from Apple Health on Apple devices, or from Health Connect on Android: Fitbit, Samsung Health, Google Fit and more.</dd>
-      </div>
-      <div>
-        <dt>Is my data private?</dt>
-        <dd>Yes. No account needed. Your step data is read on your own device and we never receive it. Ads play only if you choose to watch one. Read the full <a href="privacy.html">privacy policy</a>.</dd>
-      </div>
-    </dl>
-  </section>
-
-  <!-- GET THE APP -->
-  <section id="get" class="privacy-band">
-    <span class="eyebrow">Get the app</span>
-    <h2>Pick your watch and start walking.</h2>
-    <p class="sub">Garmin, iPhone and Android are out now, with the Inca Trail free. The Wear OS watch app is the last one in the queue, and the link goes up here the day it opens.</p>
-    <!-- Garmin is the primary watch path (the trail runs on the watch itself), so it keeps the weight.
-         Garmin, iPhone and the Android phone app are live and link straight through. The Wear OS WATCH
-         app is the one thing still not public (wear:production went up 2026-07-26 and is in review), so
-         it alone stays labelled coming soon: a button that promises a store you cannot reach is worse
-         than none.
-         ⚠️ The Android phone app had been PUBLIC ON PLAY SINCE 12 JULY while this page said "coming
-         soon" — nothing notifies you that a track went live. Check the track, never the memory:
-         playstore/_api_list_tracks.js prints exactly what each track is serving. -->
-    <div class="grid-hero">
-      <div class="card choice hero-card">
-        <h3>Garmin</h3>
-        <p>Forerunner, Fenix, Venu, Vivoactive, Epix, Instinct and more, from the Connect IQ store. The trail runs on the watch itself, with no phone needed to walk it, and the Inca Trail comes free with the app.</p>
-        <!-- The card spans two rows to match the pair beside it, and its short paragraph left a 200px
-             hole above the button on screen. The hole is now the three facts a buyer actually wants. -->
-        <ul class="choice-facts">
-          <li>Inca Trail included, free</li>
-          <li>No account, no sign-up</li>
-          <li>Counts your steps with no phone in the loop</li>
-        </ul>
-        <a class="btn" href="join-garmin.html">Get it on Garmin &rarr;</a>
-      </div>
-      <div class="card choice">
-        <h3>iPhone and Apple Watch</h3>
-        <p>iPhone with Apple Watch (watchOS 10+). Steps from Apple Health. Out now on the App&nbsp;Store.</p>
-        <a class="btn" href="join-apple.html">Get it on iPhone &rarr;</a>
-      </div>
-      <div class="card choice">
-        <h3>Android and Wear OS</h3>
-        <p>Any Android phone, counting steps on its own or pulling them in through Health Connect. Out now on Google&nbsp;Play. The watch app for Samsung Galaxy Watch, Google Pixel Watch and other Wear OS watches is in review, and lands here the day it clears.</p>
-        <a class="btn" href="https://play.google.com/store/apps/details?id=com.watchwalks.companion" target="_blank" rel="noopener">Get it on Google&nbsp;Play &rarr;</a>
-        <p class="sub" style="margin-top:10px"><a href="join-wearos.html">Walking with a Wear OS watch? &rarr;</a></p>
-      </div>
-    </div>
-  </section>
-
-  <!-- FINAL CTA — one primary action (BRAND §4: "ONE primary CTA, avoid 3+ competing"). The closing band
-       used to fire three identical buttons, two of which led to stores that are not open yet. -->
-  <section class="cta-band">
-    <h2>Forty-three kilometres of Inca stone, starting with tomorrow's walk to the shops.</h2>
-    <!-- The closing line used to open on the price ("The Inca Trail is free, on the watch you already
-         wear"). The free trail is stated as a fact twice in the Get section directly above, where a person
-         is actually choosing; the last word of the page is the walk, not the tag. -->
-    <p class="sub" style="margin:0 auto 22px">Twelve landmarks, from the river gate to the Sun Gate, on the watch you already wear. Nothing to start, no account, no GPS.</p>
-    <div class="cta-row center">
-      <a class="btn" href="join-garmin.html">Start the Inca Trail on Garmin</a>
-      <a class="btn ghost" href="join-apple.html">Also on iPhone &rarr;</a>
+  <section class="mp-close" id="get">
+    <div class="wrap">
+      <h2 data-arrive-fallback>You could reach Machu Picchu in 12 days.</h2>
+      <h2 data-arrive-live hidden>You could reach Machu Picchu on <time data-arrive-date></time>.</h2>
+      <p class="sub">The app is free and so is the whole Inca Trail. Install it, then carry on with your day.</p>
+      <a class="btn btn-lg one-button" data-store="auto" data-ct="home_arrive" href="get.html">Start walking to Machu Picchu</a>
+      <p class="install-note"><a data-store="ios" href="https://apps.apple.com/app/apple-store/id6787276123?pt=129119775&amp;ct=home_arrive&amp;mt=8">App Store</a> or <a data-store="android" href="https://play.google.com/store/apps/details?id=com.watchwalks.companion&amp;referrer=utm_source%3Dwatchwalks.com%26utm_medium%3Dwebsite%26utm_campaign%3Dhome_arrive">Google Play</a>. Works with your phone alone. A watch is optional. <a href="get.html">Apple Watch, Wear OS and Garmin</a></p>
     </div>
   </section>
 
 </main>
+
+<div class="sticky-get" id="sticky-get" hidden>
+  <p><b>Machu Picchu</b><span data-sticky-when>in 12 days, free</span></p>
+  <a class="btn" data-store="auto" data-ct="home_sticky" href="get.html">Get the app</a>
+</div>
 
 <footer>
   <div class="wrap">
@@ -551,27 +287,28 @@
         <a href="attribution.html">Attribution</a>
       </div>
     </div>
-    <div class="foot-note">&copy; 2026 Watch Walks</div>
+    <div class="foot-note">&copy; 2026 Watch Walks
+      <p class="foot-legal">Apple, the Apple logo, iPhone and Apple Watch are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC. Garmin and Connect IQ are trademarks of Garmin Ltd. or its subsidiaries.</p>
+    </div>
   </div>
 </footer>
 
 <script src="openin.js"></script>
-<!-- One scroll reveal, and it stands down entirely when the visitor asks for less motion. -->
+<script src="store.js"></script>
+<script src="arrive.js"></script>
 <script>
-(function(){
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
-    return;
-  }
-  var io = new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    });
-  }, { rootMargin: '0px 0px -12% 0px' });
-  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+/* The bar at the foot of a phone screen. It appears once the first button has scrolled away and
+   steps aside when the closing block is on screen. It reads nothing and stores nothing. */
+(function () {
+  var bar = document.getElementById('sticky-get');
+  var first = document.querySelector('.mp-cta');
+  var last = document.getElementById('get');
+  if (!bar || !first || !last || !('IntersectionObserver' in window)) return;
+  var seen = { first: true, last: false };
+  function update() { bar.hidden = seen.first || seen.last; }
+  new IntersectionObserver(function (e) { seen.first = e[0].isIntersecting; update(); }).observe(first);
+  new IntersectionObserver(function (e) { seen.last = e[0].isIntersecting; update(); }).observe(last);
 })();
 </script>
-<!-- The platform-sniffing script that reordered the three store buttons lived here. There is one primary
-     button now (BRAND §4), and the two [data-p] buttons it reordered are gone, so it had nothing to do. -->
 </body>
 </html>
