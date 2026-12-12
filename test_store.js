@@ -89,8 +89,10 @@ eq(load('?go=1')._replaced.length, 0, 'get.html?go=1 does not forward a desktop'
 var A = load('').WWArrive;
 eq([A.days(43, 5000), A.days(43, 3000), A.days(36, 5000), A.days(45, 5000), A.days(780, 5000)], [12, 20, 10, 13, 217], 'days: 43 km is 12 and 20, 36 km is exactly 10, 45 km rounds up to 13, 780 km is 217');
 eq([A.clean('3,000'), A.clean('5000 steps'), A.clean('12'), A.clean('abc'), A.clean('70000')], [3000, 5000, 0, 0, 0], 'clean() reads typed numbers and refuses silly ones');
+eq([A.steps(43), A.steps(780), A.steps(36), A.steps(0.72)], [59723, 1083334, 50000, 1000], 'steps: rounded up, 43 km is 59,723, 780 km is 1,083,334, 36 km is exactly 50,000');
 var from = new Date(2026, 11, 12);
 eq(A.date(20, from).getDate() + '/' + (A.date(20, from).getMonth() + 1), '1/1', '20 days after 12 December is 1 January');
+eq(A.format(new Date(2026, 11, 24)), 'Thursday 24 December', 'format() is weekday, day, month in the page language');
 eq([A.span(12), A.span(217), A.span(983)], ['12 days', 'about 7 months', 'about 2 years 8 months'], 'span() wording');
 
 console.log(fails ? '\n' + fails + ' FAILED' : '\nall passed');

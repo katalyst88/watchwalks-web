@@ -11,7 +11,10 @@
      WWArrive.days(km, steps)     whole days, rounded up. Integer arithmetic, so 36 km at 5,000
                                   steps is exactly 10 and never 11.
      WWArrive.date(days, from)    a Date, "from" (default today) plus that many days
-     WWArrive.format(date)        "Wednesday 23 December", with the year added when it is not this year
+     WWArrive.steps(km)           steps to walk that far, ROUNDED UP: 43 km is 59,723
+     WWArrive.format(date)        "Wednesday 23 December", with the year added when it is not this
+                                  year. Day and month names are in the page language (the lang
+                                  attribute on <html>), and the order is always weekday, day, month.
      WWArrive.span(days)          "12 days", "about 7 months", "about 2 years 8 months"
      WWArrive.clean(text)         a step count from what was typed ("3,000" gives 3000), or 0 if
                                   it is not a number from 500 to 60,000
@@ -27,20 +30,24 @@
          <span data-arrive-days></span>       "12"
          <span data-arrive-span></span>       "12 days" or "about 7 months"
          <time data-arrive-date></time>       "Wednesday 23 December", datetime set
+         <p data-arrive-error aria-live="polite"></p>   empty, or the message for a bad entry
        </div>
      </div>
 
    A filled element takes its distance from the nearest ancestor with data-km, so a table can put
    data-km on each row and share one field: the steps hub does this. An element with
-   data-arrive-day="N" inside a data-km row shows "Day N" for a landmark at that distance.
-   A count outside 500 to 60,000 leaves the last good answer on screen and sets
-   aria-invalid on the field.
+   data-arrive-day (the attribute takes no value) is filled with "Day " and the number of days to
+   its own data-km, so a landmark 20 km along shows "Day 6" at 5,000 steps.
+   A count outside 500 to 60,000 leaves the last good answer on screen, sets aria-invalid on the
+   field and writes "Enter a number from 500 to 60,000." into [data-arrive-error]. If the block has
+   no such element the script adds one after the field.
 */
 (function () {
   'use strict';
 
   var DEFAULT_STEPS = 5000;
   var MIN = 500, MAX = 60000;
+  var BAD_ENTRY = 'Enter a number from 500 to 60,000.';
 
   function days(km, steps) {
     /* km x 100000 and steps x 72 are both whole numbers in the same unit (centimetres), so the
@@ -51,6 +58,12 @@
     return Math.ceil(cm / perDay - 1e-9);
   }
 
+  function steps(km) {
+    /* Rounded up, so the count is never one step short of the distance. */
+    var cm = Math.round(Number(km) * 100000);
+    return cm > 0 ? Math.ceil(cm / 72 - 1e-9) : 0;
+  }
+
   function date(n, from) {
     var d = from ? new Date(from.getTime()) : new Date();
     d.setHours(12, 0, 0, 0);
@@ -59,10 +72,15 @@
   }
 
   function format(d) {
-    var opts = { weekday: 'long', day: 'numeric', month: 'long' };
-    if (d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
-    try { return d.toLocaleDateString(undefined, opts); }
-    catch (e) { return d.toDateString(); }
+    /* Names come from the page language, not the browser's, so the date reads like the copy
+       around it. The order is fixed, because "en" alone would give the American month first. */
+    var root = typeof document !== 'undefined' && document.documentElement;
+    var lang = (root && root.lang) || 'en';
+    var year = d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '';
+    try {
+      return d.toLocaleDateString(lang, { weekday: 'long' }) + ' ' + d.getDate() + ' ' +
+             d.toLocaleDateString(lang, { month: 'long' }) + year;
+    } catch (e) { return d.toDateString(); }
   }
 
   function span(n) {
@@ -116,10 +134,19 @@
     var start = (field && clean(field.value)) || DEFAULT_STEPS;
     fill(block, start);
     if (!field) return;
+    var error = block.querySelector('[data-arrive-error]');
+    if (!error && field.insertAdjacentElement) {
+      error = document.createElement('p');
+      error.className = 'arrive-error';
+      error.setAttribute('data-arrive-error', '');
+      error.setAttribute('aria-live', 'polite');
+      field.insertAdjacentElement('afterend', error);
+    }
     field.addEventListener('input', function () {
       var n = clean(field.value);
       if (n) { field.removeAttribute('aria-invalid'); fill(block, n); }
       else field.setAttribute('aria-invalid', 'true');
+      if (error) error.textContent = n ? '' : BAD_ENTRY;
     });
     field.addEventListener('blur', function () {
       var n = clean(field.value);
@@ -128,7 +155,7 @@
   }
 
   window.WWArrive = {
-    DEFAULT_STEPS: DEFAULT_STEPS, days: days, date: date, format: format, span: span, clean: clean
+    DEFAULT_STEPS: DEFAULT_STEPS, days: days, steps: steps, date: date, format: format, span: span, clean: clean
   };
 
   function start() {

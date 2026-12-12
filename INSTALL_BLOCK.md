@@ -42,7 +42,8 @@ Rules:
 - Keep `data-store="ios"` and `data-store="android"` on the two links. `store.js` finds them by it.
 - Keep `width` and `height` on the images. They stop the page jumping while it loads.
 - No `target="_blank"`. On a phone the store opens in its own app either way.
-- Load the script once, at the end of the body: `<script src="{P}store.js" defer></script>`.
+- Load the script once, as the last thing in the body and without `defer`:
+  `<script src="{P}store.js"></script>`. Every page on the site does it this way.
 
 **A second block on the same page** (after the landmark list on a trail page). Apple's guidelines
 ask for one App Store badge per layout, so the second block is the one button with two text links:
@@ -102,7 +103,9 @@ One pace is used everywhere: 5,000 steps a day at a 0.72 m stride, which is 3.6 
 - For any step count: `days = km / (steps x 0.00072)`, rounded up.
 - An arrival date is today plus that number of days. A walker who starts in the morning arrives a
   day early, which is the safe direction for a promise.
-- Steps for a trail: `km x 1000 / 0.72`, rounded to the nearest step. 43 km is 59,722 steps.
+- Steps for a trail: `ceil(km x 1000 / 0.72)`, rounded UP so the count is never a step short.
+  43 km is 59,723 steps. `WWArrive.steps(43)` gives the same, and in Python it is
+  `-(-round(km * 100000) // 72)`.
 - Places a walker reaches: the milestone count less the trailhead at 0 km. The Inca Trail has 12
   milestones, so 11 places.
 
@@ -128,10 +131,11 @@ visitor's own number and date when they type one.
   <div data-arrive-live hidden>
     <label for="steps">How many steps do you walk on an ordinary day?</label>
     <input id="steps" class="arrive-steps" data-arrive-steps type="text" inputmode="numeric" autocomplete="off" maxlength="6" value="5,000">
+    <p class="arrive-error" data-arrive-error aria-live="polite"></p>
     <p class="arrive-answer" aria-live="polite">At <span data-arrive-echo>5,000</span> steps a day you reach Machu Picchu on <time data-arrive-date></time>.</p>
   </div>
 </div>
-<script src="{P}arrive.js" defer></script>
+<script src="{P}arrive.js"></script>
 ```
 
 What `arrive.js` fills, inside one `[data-arrive]` block:
@@ -141,8 +145,9 @@ What `arrive.js` fills, inside one `[data-arrive]` block:
 | `data-arrive-echo` | the step count, `5,000` |
 | `data-arrive-days` | whole days, `12` |
 | `data-arrive-span` | `12 days`, `about 7 months`, `about 2 years 8 months` |
-| `data-arrive-date` | `Wednesday 23 December`. On a `<time>` the `datetime` is set too |
-| `data-arrive-day` | `Day 5`, for a landmark at that distance |
+| `data-arrive-date` | `Wednesday 23 December`, with day and month names in the page language (`lang` on `<html>`). On a `<time>` the `datetime` is set too |
+| `data-arrive-day` | `Day 5`, for a landmark at that distance. The attribute takes no value: the number comes from the days rule and the element's own `data-km` |
+| `data-arrive-error` | empty, or `Enter a number from 500 to 60,000.` while the entry is not a count in that range. Give it `aria-live="polite"`. If the block has none, the script adds one after the field |
 
 Each filled element takes its distance from the nearest ancestor that has `data-km`. So a table
 puts `data-km` on each `<tr>` and one field drives every row, which is how the steps hub works:
@@ -151,7 +156,7 @@ puts `data-km` on each `<tr>` and one field drives every row, which is how the s
 <div data-arrive data-km="43">
   <div data-arrive-live hidden><input data-arrive-steps value="5,000" ...></div>
   <table>
-    <tr data-km="780"><th>Camino de Santiago</th><td>780 km</td><td>1,083,333</td><td data-arrive-days>217</td></tr>
+    <tr data-km="780"><th>Camino de Santiago</th><td>780 km</td><td>1,083,334</td><td data-arrive-days>217</td></tr>
   </table>
 </div>
 ```
@@ -172,6 +177,8 @@ page. No other measuring is done.
 |---|---|
 | `home_hero` | Home, first screen |
 | `home_arrive` | Home, the closing block with the visitor's date |
+| `home_nav` | Home, the header button. On a phone it opens that phone's store |
+| `nav` | The header button on every other page |
 | `home_sticky` | Home, the bar that follows a phone visitor down the page |
 | `get` | `get.html`, and the QR code |
 | `challenges` | `virtual-walking-challenges.html` |
@@ -206,3 +213,13 @@ characters of the slug. `store.js` cuts a longer base tag so that base plus suff
 
 `WWStore.url("ios" | "android" | "garmin", tag)` builds an address in script, with the suffix
 added. `WWStore.tag(tag)` returns the tag as it will be sent.
+
+## Fix round 1, 12 December 2026
+
+- **The header button.** `<a class="btn-nav" data-store="auto" data-ct="home_nav" href="#get">` on the
+  home page, and `data-ct="nav"` with `href="get.html"` on the other pages. A generator that copies
+  the header from `index.html` should set `href="{P}get.html"` and its own page tag in `data-ct`.
+- **The old join pages** (`join-apple.html`, `join-garmin.html`, `join-wearos.html`,
+  `coming-soon.html`) are indexable again. Each keeps its 0 second refresh, its canonical to
+  `get.html` and its visible link.
+- **The Open Graph image source** is `src/og/og-machu-picchu.html`, rendered by `src/og/render.py`.

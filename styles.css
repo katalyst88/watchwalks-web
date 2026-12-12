@@ -1267,3 +1267,13 @@ section .sub { max-width: 34em; }   /* was 44em, about 85 characters, well past 
 .prose-close .btn { margin-top: 20px; }
 /* A wrapped heading on the support pages took the body line height, which left a gap between its lines. */
 .legal h1 { line-height: 1.08; text-wrap: balance; margin-bottom: 12px; }
+
+/* Fix round 1, 12 December 2026 */
+/* #9A4A26 is 5.33:1 on the paper. The clay token is 3.79:1 there, too faint for small text. */
+.arrive-error { margin-top: 6px; font-size: 15px; font-weight: 600; color: #9A4A26; }
+@media (prefers-color-scheme: dark) { .arrive-error { color: var(--clay); } }
+.arrive-error:empty { display: none; }
+/* On a phone the get page shows that phone's own store badge. The other store is in the list below. */
+.ww-ios .install-own .badge-android, .ww-android .install-own .badge-ios { display: none; }
+/* The bar at the foot of a phone screen is about 68px tall. The footer keeps clear of it. */
+@media (max-width: 899px) { .has-sticky footer { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); } }
