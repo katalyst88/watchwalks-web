@@ -61,7 +61,7 @@
     <a class="navlink" href="trails.html">Trails</a>
     <a class="navlink" href="compatibility.html">Watches</a>
     <a class="navlink" href="faq.html">Questions</a>
-    <a class="btn-nav" href="#get">Get Watch&nbsp;Walks</a>
+    <a class="btn-nav" data-store="auto" data-ct="home_nav" href="#get">Get Watch&nbsp;Walks</a>
     <!-- Under 720px every .navlink is hidden, so this is the only way out of the page on a phone.
          A <details> disclosure needs no JS and closes on Escape for free. -->
     <details class="mnav">
@@ -94,6 +94,7 @@
             <label for="steps">How many steps do you walk on an ordinary day?</label>
             <input id="steps" class="arrive-steps" data-arrive-steps type="text" inputmode="numeric" autocomplete="off" maxlength="6" value="5,000" aria-describedby="steps-hint"><span class="arrive-unit">steps a day</span>
             <p class="arrive-answer" aria-live="polite">At <span data-arrive-echo>5,000</span> steps a day you reach Machu Picchu on <time data-arrive-date></time>.</p>
+            <p class="arrive-error" data-arrive-error aria-live="polite"></p>
             <p class="arrive-hint" id="steps-hint">Not sure? The health app on your phone shows your daily average.</p>
           </div>
         </div>
@@ -172,7 +173,7 @@
   <section class="mp-section mp-tint">
     <div class="wrap">
       <h2>Where next</h2>
-      <p class="sub">After Machu Picchu there are 40 more real trails. Here is how long four of them take.</p>
+      <p class="sub">The Inca Trail is free. After Machu Picchu there are 40 more real trails, and here is how long three of them take.</p>
       <div class="next-grid">
         <figure class="next-shot">
           <img src="img/home/camino-in-app-640.webp" width="640" height="452" loading="lazy" alt="The Watch Walks app on the Camino de Santiago: day 79, 470 km of 780 km walked, 4.4 km to Hospital de &Oacute;rbigo, above the elevation profile of the road ahead">
@@ -245,12 +246,13 @@
     </div>
   </section>
 
+  <!-- Inside main so the visitor's own step count reaches it. -->
+  <div class="sticky-get" id="sticky-get" hidden>
+    <p><b>Machu Picchu</b><span>in <span data-arrive-span>12 days</span>, free</span></p>
+    <a class="btn" data-store="auto" data-ct="home_sticky" href="get.html">Get the app</a>
+  </div>
 </main>
 
-<div class="sticky-get" id="sticky-get" hidden>
-  <p><b>Machu Picchu</b><span data-sticky-when>in 12 days, free</span></p>
-  <a class="btn" data-store="auto" data-ct="home_sticky" href="get.html">Get the app</a>
-</div>
 
 <footer>
   <div class="wrap">
@@ -305,6 +307,8 @@
   var last = document.getElementById('get');
   if (!bar || !first || !last || !('IntersectionObserver' in window)) return;
   var seen = { first: true, last: false };
+  /* Room under the footer, so the bar never sits on its last line. */
+  document.documentElement.className += ' has-sticky';
   function update() { bar.hidden = seen.first || seen.last; }
   new IntersectionObserver(function (e) { seen.first = e[0].isIntersecting; update(); }).observe(first);
   new IntersectionObserver(function (e) { seen.last = e[0].isIntersecting; update(); }).observe(last);
