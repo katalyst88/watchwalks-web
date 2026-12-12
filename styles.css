@@ -1265,3 +1265,5 @@ section .sub { max-width: 34em; }   /* was 44em, about 85 characters, well past 
 .qa.qa-one dd { font-size: 17px; color: var(--text); max-width: 36em; }
 .prose-close { padding-bottom: 72px !important; }
 .prose-close .btn { margin-top: 20px; }
+/* A wrapped heading on the support pages took the body line height, which left a gap between its lines. */
+.legal h1 { line-height: 1.08; text-wrap: balance; margin-bottom: 12px; }
