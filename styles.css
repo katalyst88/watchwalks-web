@@ -1236,3 +1236,32 @@ section .sub { max-width: 34em; }   /* was 44em, about 85 characters, well past 
   .n-time { text-align: left; }
   .n-meta { grid-column: auto; }
 }
+
+/* ---- The install page and the challenges page ---- */
+.page-head { padding: 56px 0 28px; border-top: none; }
+.page-head h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(34px, 5vw, 58px); line-height: 1.04; letter-spacing: -0.025em; max-width: 16em; text-wrap: balance;
+  font-variation-settings: 'opsz' 144, 'SOFT' 40, 'WONK' 0; }
+.page-lead { margin-top: 16px; font-size: 19px; line-height: 1.55; color: var(--subtle); max-width: 34em; }
+.get-list, .get-after { padding: 44px 0; }
+.get-list h2, .get-after h2, .prose-page section h2 { font-size: clamp(25px, 3vw, 34px); line-height: 1.12; margin-top: 0; }
+.get-list .spec { margin-top: 22px; }
+.get-list .spec dd a { white-space: normal; text-decoration: underline; text-underline-offset: 3px; }
+.get-list .spec > div { scroll-margin-top: 90px; }
+.get-list .spec > div:target { background: color-mix(in srgb, var(--gold) 14%, transparent); }
+.get-more { margin-top: 22px; font-size: 16px; color: var(--subtle); max-width: 40em; }
+.get-more a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.get-steps { margin: 20px 0 0 1.3em; padding: 0; max-width: 38em; }
+.get-steps li { padding: 6px 0 6px 6px; font-size: 18px; }
+.get-steps li::marker { font-family: var(--font-display); font-weight: 700; color: var(--accent); }
+
+.prose-page { max-width: 720px; }
+.prose-page section { padding: 34px 0 6px; border-top: 1px solid var(--line); }
+.prose-page section p, .prose-page section li { font-size: 18px; line-height: 1.65; color: var(--text); }
+.prose-page section p { margin-top: 14px; max-width: 36em; }
+.prose-page section p a, .plain-list a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.plain-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; max-width: 36em; }
+.plain-list li { padding-left: 18px; border-left: 3px solid var(--line-strong); }
+.qa.qa-one { columns: 1; margin-top: 20px; }
+.qa.qa-one dd { font-size: 17px; color: var(--text); max-width: 36em; }
+.prose-close { padding-bottom: 72px !important; }
+.prose-close .btn { margin-top: 20px; }
