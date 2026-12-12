@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Open Graph image source, 1200 by 630</title>
+<link rel="stylesheet" href="../../styles.css">
+<!-- Render source for img/home/og-machu-picchu.jpg and img/og-cover.png. Not a page for visitors.
+     Run src/og/render.py to rebuild both images. The photograph is the full size original, kept outside the
+     site in marketing/flyover_photos/inca-trail/07_machu-picchu.jpg (Draceane, CC BY-SA 4.0). -->
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #14160F; }
+  body::before { display: none; }
+  .og { position: relative; width: 1200px; height: 630px; }
+  .og img.ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 78% 50%; }
+  .og::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(20,22,15,.92) 0%, rgba(20,22,15,.80) 38%, rgba(20,22,15,.25) 64%, rgba(20,22,15,0) 80%); }
+  .og-copy { position: absolute; z-index: 2; left: 64px; top: 70px; width: 600px; color: #FBF6EC; }
+  .og-copy h1 { font-family: var(--font-display); font-weight: 700; font-size: 74px; line-height: 1.02; letter-spacing: -0.025em; margin: 0; color: #FBF6EC;
+    font-variation-settings: 'opsz' 144, 'SOFT' 40, 'WONK' 0; }
+  .og-copy p { font-family: var(--font-text); font-size: 28px; line-height: 1.35; margin-top: 26px; color: #EFE6D4; max-width: 19em; }
+  .og-mark { position: absolute; z-index: 2; left: 64px; bottom: 52px; display: flex; align-items: center; gap: 14px;
+    font-family: var(--font-display); font-weight: 700; font-size: 30px; color: #FBF6EC; }
+  .og-mark img { width: 44px; height: 44px; }
+</style>
+</head>
+<body>
+<div class="og">
+  <img class="ph" src="../../img/home/machu-picchu-1200.webp" alt="">
+  <div class="og-copy">
+    <h1>Your everyday steps reach Machu Picchu in 12 days.</h1>
+    <p>The whole Inca Trail is free. For iPhone and Android.</p>
+  </div>
+  <div class="og-mark"><img src="../../favicon.svg" alt="">Watch Walks</div>
+</div>
+</body>
+</html>
