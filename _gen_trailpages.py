@@ -67,7 +67,7 @@ KT = os.path.join(ROOT, "watchwalks-android", "app", "src", "main", "java", "com
 MARKETING = os.path.join(ROOT, "marketing")
 SITE = "https://watchwalks.com"
 CSS_V = "v=20260717"          # the site's cache-buster. Do not change it here alone.
-PAGE_CSS_V = "v=20261212"     # trailpage.css only. Change it when PAGE_CSS changes.
+PAGE_CSS_V = "v=20261213"     # trailpage.css only. Change it when PAGE_CSS changes.
 
 sys.path.insert(0, WEB)
 sys.path.insert(0, MARKETING)
@@ -835,7 +835,7 @@ def render_trail(t, ts, strict, problems, inline=None):
     parts.append(
         '  <section class="tp-qa">\n'
         f'    <h2>{e(cap(t["the"]))} in kilometres, steps and days</h2>\n'
-        '    <dl class="qa">\n')
+        '    <dl class="tq">\n')
     for q, a in qa:
         parts.append(f'      <dt>{e(q)}</dt>\n      <dd>{e(a)}</dd>\n')
     parts.append(
@@ -993,8 +993,8 @@ def render_hub(ts, strict, problems):
         'rounded up. There is no pace to keep and no deadline, and the trail waits where you stopped.</p>\n'
         '  </section>\n\n'
         '  <section class="tp-qa">\n'
-        '    <h2>Five trails people ask about</h2>\n'
-        '    <dl class="qa">\n')
+        '    <h2>Five trails, answered in full</h2>\n'
+        '    <dl class="tq">\n')
     for q, a in qa:
         parts.append(f'      <dt>{e(q)}</dt>\n      <dd>{e(a)}</dd>\n')
     parts.append(
@@ -1122,11 +1122,11 @@ PAGE_CSS = """/* Styles for the trail pages, the trails index and the steps hub.
   color: var(--subtle); font-size: 15px; margin: 14px 0 0; max-width: 44em;
 }
 .tp .sub a, .tp-note a, .tp-hero .sub a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
-.qa { margin: 22px 0 0; max-width: 44em; }
-.qa dt { font-family: var(--font-display); font-weight: 600; font-size: 19px; margin-top: 18px; }
-.qa dd { margin: 4px 0 0; font-size: 17px; line-height: 1.55; color: var(--text); }
+.tq { margin: 22px 0 0; max-width: 44em; }
+.tq dt { font-family: var(--font-display); font-weight: 600; font-size: 19px; margin-top: 18px; }
+.tq dd { margin: 4px 0 0; font-size: 17px; line-height: 1.55; color: var(--text); }
 .tp-note { margin-top: 20px; font-size: 15px; line-height: 1.55; color: var(--subtle); max-width: 44em; }
-.tp-shot { margin: 26px 0 0; max-width: 420px; }
+.tp-shot { margin: 26px 0 0; max-width: 520px; }
 .tp-shot img { display: block; width: 100%; height: auto; border-radius: var(--r-card); border: 1px solid var(--line); }
 
 .lm-list { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 26px; }
@@ -1145,10 +1145,7 @@ PAGE_CSS = """/* Styles for the trail pages, the trails index and the steps hub.
   border-radius: var(--r-card); border: 1px solid var(--line); background: var(--bg3);
 }
 .lm-shot figcaption { margin-top: 7px; font-size: 12px; line-height: 1.45; color: var(--subtle); }
-.lm-more summary {
-  cursor: pointer; min-height: 44px; display: flex; align-items: center;
-  font-size: 14px; font-weight: 700; color: var(--text); text-decoration: underline; text-underline-offset: 2px;
-}
+.lm-more summary { cursor: pointer; padding: 12px 0; font-size: 14px; font-weight: 700; color: var(--text); }
 .lm-more[open] summary { margin-bottom: 8px; }
 .lm-meta { font-size: 13px; font-weight: 700; color: var(--subtle); }
 .lm-meta [data-arrive-day] { color: var(--text); }

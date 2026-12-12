@@ -132,20 +132,27 @@ def check_trail_count(trails):
     return len(pages)
 
 
-def check_headline_totals(trails, milestones):
-    print("\n[2] index.html headline tiles vs the catalogue")
-    total_km = sum(t["km"] for t in trails.values())
-    total_lm = sum(milestones.values())
-    t = live_text(os.path.join(WEB, "index.html"))
-    flat = re.sub(r"\s+", " ", t)
-    for label, val in (("total km", total_km), ("landmarks", total_lm)):
-        pretty = "{:,}".format(val)
-        if pretty not in flat:
-            fail("index.html does not state the true %s (%s). The tiles are the most "
-                 "prominent numbers on the site and were 5 trails stale on 2026-07-16." % (label, pretty))
+def check_trail_pages(trails):
+    """One page per catalogue trail, plus the steps hub. The home page tiles this check used to
+    read (total km, total landmarks) went in the December 2026 rebuild, so there is nothing on
+    index.html to compare. The numbers ON the trail pages are checked by test_gen_trailpages.py."""
+    print("\n[2] trail pages and the steps hub vs the catalogue")
+    d = os.path.join(WEB, "trails")
+    pages = [f for f in os.listdir(d) if f.endswith(".html")] if os.path.isdir(d) else []
+    if len(pages) != len(trails):
+        fail("trails/ holds %d pages; catalogue has %d trails" % (len(pages), len(trails)))
+    else:
+        ok("%d trail pages for %d trails" % (len(pages), len(trails)))
+    hub = os.path.join(WEB, "how-many-steps.html")
+    if not os.path.exists(hub):
+        fail("how-many-steps.html is missing, and the home page links to it")
+    else:
+        rows = len(re.findall(r'<tr data-km="', open(hub, encoding="utf-8").read()))
+        if rows != len(trails):
+            fail("how-many-steps.html has %d rows; catalogue has %d trails" % (rows, len(trails)))
         else:
-            ok("index.html states %s = %s" % (label, pretty))
-    return total_km, total_lm
+            ok("steps hub has %d rows" % rows)
+    return len(pages)
 
 
 def check_cards(trails, milestones):
@@ -258,7 +265,7 @@ def main():
              "{:,}".format(sum(milestones.values()))))
 
     check_trail_count(trails)
-    check_headline_totals(trails, milestones)
+    check_trail_pages(trails)
     check_cards(trails, milestones)
     check_brand()
     check_generated_freshness()
@@ -273,7 +280,7 @@ def main():
         for f in failures:
             print("  - " + f)
         print("\nThe site asserts these numbers by hand. Re-run the generators "
-              "(_gen_trailmaps.py, _gen_profiles.py, _gen_attribution.py) rather than "
+              "(_gen_trailmaps.py, _gen_trailpages.py, _gen_attribution.py) rather than "
               "editing HTML, or the next data change puts them back.")
         sys.exit(1)
     print("IN SYNC: the website agrees with the catalogue.")
