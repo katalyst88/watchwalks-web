@@ -1,31 +1,15 @@
 <!doctype html>
 <html lang="en">
-<!-- STORE STATUS PAGE. A button that 404s is worse than one that tells the truth, so any not-yet-live
-     store button on the site lands here. Only ONE thing is still not live: the Wear OS WATCH app.
-
-     WHERE EACH STORE STANDS (2026-07-26):
-       Garmin Connect IQ  LIVE. https://apps.garmin.com/apps/8a304638-5308-468a-b47b-b08c863c8950
-       App Store          LIVE 2026-07-21. https://apps.apple.com/app/id6787276123 — join-apple.html.
-       Google Play PHONE  LIVE. https://play.google.com/store/apps/details?id=com.watchwalks.companion
-                          ⚠️ It had been live since 12 JULY while this page said "coming soon" for two
-                          weeks. Nothing tells you a track went public. The 404 noted here on 07-13 was
-                          real at the time, and it was never re-checked.
-       Google Play WATCH  NOT LIVE. wear:production was EMPTY until 2026-07-26 — the watch app had
-                          never had a public release at all, only closed testing. vc1024 was promoted
-                          to wear:production on 2026-07-26 and is in review.
-
-     BEFORE EDITING ANY STORE CLAIM ON THIS SITE, run the check, do not trust this comment:
-       node C:\Users\jwden\WatchApps\playstore\_api_list_tracks.js     (prints every Play track)
-     "production" is the phone app. "wear:production" is the watch app. They are separate releases. -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Where to get Watch Walks | Watch Walks</title>
-<meta name="description" content="Watch Walks is on the Garmin Connect IQ store, the App Store and Google Play today. The Wear OS watch app is the last one in review. Here is exactly where each one stands.">
+<title>Get Watch Walks</title>
 <meta name="robots" content="noindex">
+<link rel="canonical" href="https://watchwalks.com/get.html">
+<meta http-equiv="refresh" content="0; url=get.html">
+<meta name="theme-color" content="#1F5C3D">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="apple-touch-icon" href="favicon.svg">
-<link rel="stylesheet" href="styles.css?v=20260717">
+<link rel="stylesheet" href="styles.css?v=20261212">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -41,7 +25,7 @@
     <a class="navlink" href="trails.html">Trails</a>
     <a class="navlink" href="compatibility.html">Watches</a>
     <a class="navlink" href="faq.html">Questions</a>
-    <a class="btn-nav" href="index.html#get">Get Watch&nbsp;Walks</a>
+    <a class="btn-nav" href="get.html">Get Watch&nbsp;Walks</a>
     <!-- Under 720px every .navlink is hidden, so this is the only way out of the page on a phone.
          A <details> disclosure needs no JS and closes on Escape for free. -->
     <details class="mnav">
@@ -51,73 +35,27 @@
         <a href="trails.html">Trails</a>
         <a href="compatibility.html">Watches</a>
         <a href="faq.html">Questions</a>
-        <a href="index.html#get">Get Watch&nbsp;Walks</a>
+        <a href="get.html">Get Watch&nbsp;Walks</a>
       </nav>
     </details>
   </div>
 </header>
 
+<!-- This address was merged into get.html in December 2026. GitHub Pages cannot send a redirect,
+     so the page refreshes to get.html, tells search engines not to index it and names get.html as
+     the canonical address. The link below is for a browser that does not follow the refresh. -->
 <main id="main" tabindex="-1" class="wrap">
-  <section class="join-hero" style="text-align:left">
-    <span class="eyebrow">Where to get it</span>
-    <h1>On Garmin, iPhone and Android today. The Wear OS watch app is close.</h1>
-    <p class="sub" style="margin-left:0">Watch Walks is out on the Garmin Connect IQ store, the App Store and Google Play right now, with the Inca Trail free.
-      The one thing still to come is the watch app for Wear OS, which is with Google for review. Rather than send you to a
-      page that does not exist yet, here is exactly where each one stands.</p>
-  </section>
-
-  <!-- A status list, not three hopeful cards. Each row says what is true today, and what you can do
-       about it today. -->
-  <section style="border-top:none;padding-top:8px">
-    <dl class="spec">
-      <div>
-        <dt>Garmin</dt>
-        <dd><b>Out now.</b> Forerunner, Fenix, Venu, Vivoactive, Epix, Instinct and other Connect IQ
-          watches. The trail runs on the watch itself, and the Inca Trail is free.
-          <a class="btn" style="display:inline-block;margin-top:12px" href="https://apps.garmin.com/apps/8a304638-5308-468a-b47b-b08c863c8950" target="_blank" rel="noopener">Get it on Connect IQ</a></dd>
+  <section class="page-head">
+    <h1>This page has moved</h1>
+    <p class="page-lead">Everything for every phone and watch is now on one page. <a class="textlink" href="get.html">Get Watch Walks</a></p>
+    <div class="install">
+      <p class="install-lead">The app is free, and so is the whole Inca Trail.</p>
+      <div class="badges">
+        <a class="badge badge-ios" data-store="ios" href="https://apps.apple.com/app/apple-store/id6787276123?pt=129119775&amp;ct=other&amp;mt=8"><img src="img/badges/app-store.svg" alt="Download on the App Store" width="144" height="48"></a>
+        <a class="badge badge-android" data-store="android" href="https://play.google.com/store/apps/details?id=com.watchwalks.companion&amp;referrer=utm_source%3Dwatchwalks.com%26utm_medium%3Dwebsite%26utm_campaign%3Dother"><img src="img/badges/google-play.png" alt="Get it on Google Play" width="186" height="72"></a>
       </div>
-      <div>
-        <dt>iPhone and Apple Watch</dt>
-        <dd><b>Out now.</b> iPhone (iOS 16+) with Apple Watch Series 4 or later (watchOS 10+). Steps
-          come from Apple Health, and the Inca Trail is free.
-          <a class="btn" style="display:inline-block;margin-top:12px" href="https://apps.apple.com/app/id6787276123" target="_blank" rel="noopener">Get it on the App Store</a></dd>
-      </div>
-      <div>
-        <dt>Android phone</dt>
-        <dd><b>Out now.</b> Any Android phone. Your steps come from the phone itself, or from Health
-          Connect if you already count them elsewhere, and the Inca Trail is free.
-          <a class="btn" style="display:inline-block;margin-top:12px" href="https://play.google.com/store/apps/details?id=com.watchwalks.companion" target="_blank" rel="noopener">Get it on Google Play</a></dd>
-      </div>
-      <div>
-        <dt>Wear OS watch app</dt>
-        <dd><b>In review.</b> The watch app for Samsung Galaxy Watch, Google Pixel Watch, TicWatch and
-          other Wear OS 3+ watches went to Google on 26 July and is being reviewed for public release.
-          The moment it clears, you will find it in the Play Store on the watch itself, and the link
-          lands here and on the <a href="join-wearos.html">Wear OS page</a>. Until then the free
-          <a href="https://play.google.com/store/apps/details?id=com.watchwalks.companion" target="_blank" rel="noopener">phone app</a>
-          walks your trail on its own.</dd>
-      </div>
-    </dl>
-  </section>
-
-  <section class="privacy-band">
-    <span class="eyebrow">In the meantime</span>
-    <h2>Pick the trail you will walk first.</h2>
-    <!-- COUNTED, NOT ESTIMATED: 41 trails (SampleData.kt == GeneratedTrails.swift). Re-count from the
-         master; never edit by hand. This said "Thirty-six" while the button four lines below already said
-         "See the 41 trails" — the page contradicted itself, live, and it is exactly the trap index.html's
-         own comment warns about: the number is spelled out in prose, so every grep for "36 trails" missed
-         it while the rest of the site was updated twice. If the catalogue changes, grep for the WORDS as
-         well as the digits. -->
-    <p class="sub">Forty-one real routes, from the 43 km walk to Machu Picchu to the 4,265 km of the
-      Pacific Crest. Every one carries its measured elevation profile, its landmarks and its own medal,
-      and you can read the whole catalogue before you install a thing.</p>
-    <div class="cta-row">
-      <a class="btn" href="trails.html">See the 41 trails</a>
-      <a class="btn ghost" href="index.html#how">How it works</a>
+      <p class="install-note">Works with your phone alone. A watch is optional. <a href="get.html">Apple Watch, Wear OS and Garmin</a></p>
     </div>
-    <p class="sub" style="margin-top:26px;margin-bottom:0">A question in the meantime? Email
-      <a href="mailto:support@watchwalks.com">support@watchwalks.com</a> and a real person will reply.</p>
   </section>
 </main>
 
@@ -156,10 +94,12 @@
         <a href="attribution.html">Attribution</a>
       </div>
     </div>
-    <div class="foot-note">&copy; 2026 Watch Walks</div>
+    <div class="foot-note">&copy; 2026 Watch Walks
+      <p class="foot-legal">Apple, the Apple logo, iPhone and Apple Watch are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC. Garmin and Connect IQ are trademarks of Garmin Ltd. or its subsidiaries.</p>
+    </div>
   </div>
 </footer>
 
-<script src="openin.js"></script>
+<script src="store.js"></script>
 </body>
 </html>
