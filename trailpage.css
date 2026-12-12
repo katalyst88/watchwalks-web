@@ -1,10 +1,8 @@
-/* Per-trail page styles. Generated pages only — styles.css is untouched, so its cache buster
-   (v=20260717) stays valid for every existing page.
+/* Styles for the trail pages, the trails index and the steps hub. Written by
+   _gen_trailpages.py: change it there. styles.css is not touched.
 
-   ⚠️ EVERY COLOUR HERE IS A styles.css TOKEN. Hardcoding one broke a page on 2026-09-01; the dark
-   theme is entirely token-driven, so a literal colour is a page that is unreadable at night.
-   The single exception is --tc, the trail's own identity colour, set inline on <main> from the app's
-   TrailArt map — and it is used only as a spine and a tint, never as text, so it cannot fail contrast. */
+   Every colour here is a styles.css token, so the dark theme works. The one exception is --tc, the
+   trail's own colour, set inline on <main>. It is used as a rule and a tint and never as text. */
 
 .tp { padding-bottom: 24px; }
 
@@ -13,71 +11,80 @@
 .bc a:hover { color: var(--text); }
 .bc span[aria-hidden] { padding: 0 4px; }
 
-.tp-hero { border-top: none; padding: 22px 0 30px; }
+.tp-hero { border-top: none; padding: 22px 0 34px; }
 .tp-hero h1 {
   font-size: clamp(30px, 4.6vw, 46px); font-weight: 800; letter-spacing: -0.02em;
   line-height: 1.08; margin-top: 10px;
 }
-.tp-hero h1 .tag { vertical-align: middle; margin-left: 8px; }
-.tp-blurb { font-size: 19px; color: var(--text); margin-top: 14px; max-width: 40em; }
-.tp-hero .lead { max-width: 42em; margin-top: 14px; }
-
-.tp-stats {
-  list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 0;
-}
-.tp-stats li {
-  flex: 1 1 150px; padding: 14px 16px; border-radius: var(--r-card);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--tc, var(--accent)) 10%, var(--bg2)), var(--bg2) 70%);
-  border: 1px solid color-mix(in srgb, var(--tc, var(--accent)) 30%, var(--line));
-  border-left: 4px solid var(--tc, var(--accent));   /* the trail's own spine, as in the app */
-}
-.tp-stats b { display: block; font-family: var(--font-display); font-size: 24px; line-height: 1.1; }
-.tp-stats span { display: block; margin-top: 4px; font-size: 13px; color: var(--subtle); }
-
+.tp-hero .lead { max-width: 40em; margin-top: 14px; }
+.tp-hero .arrive { max-width: 40em; }
+.tp-index { padding-top: 48px; }
+.tp-blurb { font-size: 18px; color: var(--text); margin-top: 26px; max-width: 40em; }
 .tp-map {
-  display: block; width: 100%; height: auto; margin-top: 26px;
-  border-radius: var(--r-panel); border: 1px solid var(--line); box-shadow: var(--sh-card);
+  display: block; width: 100%; max-width: 680px; height: auto; margin-top: 22px;
+  border-radius: var(--r-panel); border: 1px solid var(--line);
+  border-left: 4px solid var(--tc, var(--accent));
 }
 
-.tp-lms { border-top: 1px solid var(--line); padding: 44px 0 10px; }
-.tp-lms h2, .tp-cta h2, .tp-rel h2 { font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.01em; }
-.tp-lms .sub, .tp-cta .sub, .tp-rel .sub { color: var(--subtle); font-size: 15px; margin-top: 8px; }
+.tp-qa, .tp-lms, .tp-cta, .tp-rel { border-top: 1px solid var(--line); padding: 44px 0 34px; }
+.tp-qa h2, .tp-lms h2, .tp-rel h2 { font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.01em; margin-top: 0; }
+.tp-qa .sub, .tp-lms .sub, .tp-rel .sub, .tp-hero .sub {
+  color: var(--subtle); font-size: 15px; margin: 14px 0 0; max-width: 44em;
+}
+.tp .sub a, .tp-note a, .tp-hero .sub a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+.qa { margin: 22px 0 0; max-width: 44em; }
+.qa dt { font-family: var(--font-display); font-weight: 600; font-size: 19px; margin-top: 18px; }
+.qa dd { margin: 4px 0 0; font-size: 17px; line-height: 1.55; color: var(--text); }
+.tp-note { margin-top: 20px; font-size: 15px; line-height: 1.55; color: var(--subtle); max-width: 44em; }
+.tp-shot { margin: 26px 0 0; max-width: 420px; }
+.tp-shot img { display: block; width: 100%; height: auto; border-radius: var(--r-card); border: 1px solid var(--line); }
 
-.lm-list { list-style: none; margin: 30px 0 0; display: grid; gap: 26px; }
-/* The site header is sticky, so a link to #roncesvalles lands with the landmark's own heading tucked
-   underneath it. Measured against the real header height, not guessed. */
+.lm-list { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 26px; }
+/* The site header is sticky, so a link to #roncesvalles must not land under it. */
 .lm, .tp-lms h2 { scroll-margin-top: 84px; }
 .lm {
   display: grid; grid-template-columns: 300px 1fr; gap: 22px; align-items: start;
   padding-bottom: 26px; border-bottom: 1px solid var(--line);
 }
 .lm:last-child { border-bottom: none; }
+.lm > .lm-body:first-child { grid-column: 1 / -1; }
 .lm-shot { margin: 0; }
-/* ⛔ The photograph is served exactly as licensed: nothing is drawn over it, and the credit below is
-   part of the licence, not decoration. object-fit crops the frame, it does not alter the file. */
+/* The photograph keeps its own shape. It is never cropped to a fixed box. */
 .lm-shot img {
-  /* Natural aspect ratio, never a fixed height with object-fit: cover. A crop is a display decision
-     we do not get to make on somebody else's photograph, and a 300x200 box was cutting the top and
-     bottom off every portrait shot in the library. Ragged column heights are the editorial layout
-     BRAND §3 asks for anyway. */
   display: block; width: 100%; height: auto; max-height: 400px; object-fit: contain;
   border-radius: var(--r-card); border: 1px solid var(--line); background: var(--bg3);
 }
 .lm-shot figcaption { margin-top: 7px; font-size: 12px; line-height: 1.45; color: var(--subtle); }
-.lm-meta {
-  font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
-  color: var(--accent);
+.lm-more summary {
+  cursor: pointer; min-height: 44px; display: flex; align-items: center;
+  font-size: 14px; font-weight: 700; color: var(--text); text-decoration: underline; text-underline-offset: 2px;
 }
+.lm-more[open] summary { margin-bottom: 8px; }
+.lm-meta { font-size: 13px; font-weight: 700; color: var(--subtle); }
+.lm-meta [data-arrive-day] { color: var(--text); }
 .lm-body h3 { font-size: 21px; margin-top: 5px; }
 .lm-story { margin-top: 9px; font-size: 16px; line-height: 1.65; color: var(--text); max-width: 44em; }
 
-.tp-cta { border-top: 1px solid var(--line); padding: 44px 0; }
-.tp-cta p { max-width: 44em; margin-top: 12px; font-size: 17px; line-height: 1.6; }
-.tp-rel { border-top: 1px solid var(--line); padding: 40px 0 10px; }
-.rel-list { list-style: none; margin: 22px 0 0; display: grid; gap: 8px; grid-template-columns: repeat(2, 1fr); }
+.tp-cta .install { margin-top: 0; }
+.rel-list { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); }
 .rel-list li { padding: 11px 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--bg2); }
 .rel-list a { font-weight: 700; }
 .rel-list span { display: block; font-size: 13px; color: var(--subtle); margin-top: 2px; }
+
+/* the steps hub table */
+.st-wrap { overflow-x: auto; margin-top: 22px; }
+.st { width: 100%; max-width: 760px; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
+.st caption { text-align: left; font-size: 14px; color: var(--subtle); padding-bottom: 10px; }
+.st th, .st td { padding: 11px 12px 11px 0; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.st th:first-child { text-align: left; white-space: normal; font-weight: 600; }
+.st thead th { font-size: 13px; font-weight: 700; color: var(--subtle); border-bottom: 1px solid var(--line-strong); }
+.st tbody th a { text-decoration: underline; text-underline-offset: 2px; }
+.st .tag { margin-left: 6px; }
+
+/* the trails index */
+.tc-head .tag:not(.free) { background: var(--bg3); color: var(--subtle); }
+.tc-more { margin: 10px 0 0; font-size: 14px; font-weight: 700; }
+.tc-more a { text-decoration: underline; text-underline-offset: 2px; }
 
 @media (max-width: 860px) {
   .lm { grid-template-columns: 1fr; gap: 14px; }

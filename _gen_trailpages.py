@@ -1,52 +1,47 @@
 #!/usr/bin/env python3
-"""Build one indexable page per trail — /trails/<slug>.html — plus sitemap.xml and robots.txt.
+"""Build the trail pages (trails/<slug>.html), the trails index (trails.html), the steps hub
+(how-many-steps.html), trailpage.css and sitemap.xml. Package 2 of marketing/AUDIT_2026-12.md.
 
-WHY THIS EXISTS: the site ranks for essentially nothing, and the one thing it owns that no competitor
-has is 873 landmark photographs bound to 1,099 written stories across 41 real routes. trails.html
-carries all 41 as cards on ONE url, so all of that text competes with itself for a single ranking.
-A page per trail turns it into 41 pages that each answer a real query ("camino de santiago distance",
-"te araroa landmarks") with material nobody else can copy.
+Each trail page answers "could I walk this, and how long would it take me", then sends the visitor
+to the store. The wording is section C4 of the audit and the page rules are section B5.
 
 READ BEFORE CHANGING ANYTHING HERE:
 
-⛔⛔ NOTHING IS EVER OVERLAID ON A LANDMARK PHOTOGRAPH, AND THE PHOTOGRAPH IS COPIED BYTE FOR BYTE.
-   They are CC BY-SA / CC BY. ShareAlike would drag Watch Walks' own artwork into the licence the
-   moment we composited anything onto one, so the files are `shutil.copy2`'d unmodified — no resize,
-   no recompress, no watermark, no gradient, nothing. COPY_FRAMEWORK §6 states this and it is a
-   licence condition, not a courtesy. The credit is rendered in the <figcaption> DIRECTLY BENEATH the
-   image, and a landmark whose manifest carries no credit is rendered WITHOUT its photograph rather
-   than with an uncredited one.
+1. EVERY NUMBER IS COMPUTED. pricing.json says which trails exist and which is free.
+   trails/<id>.json gives each trail's length (its last milestone) and its landmarks. Steps, days
+   and counts are worked out in catalogue() by the rules in INSTALL_BLOCK.md, and
+   test_gen_trailpages.py recomputes them from the data and compares them with the pages. Do not
+   type a number into a template.
 
-⛔⛔ THE PHOTO IS RESOLVED BY SLUG, NEVER BY POSITION. The manifests say `keyedBy: slug` because
-   resolving by index once handed the Sun Gate a picture of Machu Picchu. A page that names one place
-   and shows another is worse than no page.
+2. ONE PACE. 5,000 steps a day at a 0.72 m stride is 3.6 km a day. Days are rounded up, and so
+   are steps. arrive.js uses the same rule in the browser, and span() here prints the same words
+   it does.
 
-⚠️ NOT NAMING THE PASS. JD's standing rule: "Dead Woman's Pass" never appears on a marketing surface,
-   and a public web page is a marketing surface. `_gen_attribution.py` already honours it; a rule
-   implemented in one generator and not the other is not implemented. See MARKETING_NAME below.
+3. PHOTOGRAPHS. They are CC BY and CC BY-SA. Nothing is ever drawn over one. The source JPEG is
+   copied unmodified, the page shows an 800 px WebP of it (a resize and a change of format), and
+   the share image is a 1200 by 630 cut from its centre. The credit is in the <figcaption> under
+   the image. A landmark whose manifest carries no credit is shown without its photograph.
 
-⚠️ THE WALKING PACE IS NOT COPIED — IT IS IMPORTED from `_gen_profiles.py`, which is where the site's
-   ONE pace lives (5,000 steps a day x 0.72 m stride = 3.6 km/day). The site has already shipped two
-   different paces once and told a walker they would finish the Camino eleven weeks before they would.
-   There is no second copy of that constant in this file, and `duration()` is the same function the
-   trail cards use, so a page and the card that links to it cannot disagree.
+4. A PHOTO IS PAIRED BY MANIFEST INDEX AND CHECKED AGAINST THE NAME, never by name alone. Four
+   trails are loops that pass one town twice, and a name-keyed lookup once put the return-leg
+   photograph on the outbound landmark. A mismatch drops the photo.
 
-⚠️ EVERY NUMBER AND EVERY NAME COMES OUT OF A DATA FILE. Distances from the shipping app's
-   SampleData.kt; landmark names, km marks, coordinates and stories from trails/<id>.json; photos and
-   credits from the shipped ODR manifests. Nothing on these pages is typed by hand except the framing
-   sentences, and those are run through marketing/slopcheck.py before they are written (--strict makes
-   a hard fail abort the build).
+5. THE PASS IS NOT NAMED. A standing rule in this repo keeps the English name of the Inca Trail's
+   high pass off marketing surfaces. See MARKETING_NAME and PROSE_SCRUB below, which also rewrite
+   the three stories that use it.
 
-⚠️ COLOUR. Every colour on the page is a styles.css token (--bg/--bg2/--line/--text/--subtle/--accent)
-   so the dark theme works for free. The ONE literal is `--tc`, the trail's own identity colour, read
-   live from `_trail_colors.py` and used exactly as trails.html already uses it: a decorative spine and
-   a colour-mix tint. It is NEVER used as a text colour, so it cannot fail contrast.
+6. THIS FILE WRITES ONLY ITS OWN PAGES. write_page() refuses any other path. The header, the
+   footer and the install block are read from package 1's files and are not edited here.
+
+7. COLOUR. Every colour is a styles.css token, so the dark theme works. The one literal is --tc,
+   the trail's own colour from _trail_colors.py, used as a rule and never as text.
 
 Usage:
-    python _gen_trailpages.py            # build pages + copy photos + sitemap + robots
-    python _gen_trailpages.py --dry      # build nothing, report what it would do
-    python _gen_trailpages.py --no-photos  # pages only, skip the ~280 MB photo copy
-    python _gen_trailpages.py --strict   # abort if any generated sentence fails slopcheck
+    python _gen_trailpages.py              # build everything
+    python _gen_trailpages.py --dry        # write nothing, report what it would do
+    python _gen_trailpages.py --no-photos  # pages only, write no image files
+    python _gen_trailpages.py --strict     # abort if a generated sentence fails slopcheck
+    python -m pytest test_gen_trailpages.py -q
 """
 import argparse
 import html
@@ -64,13 +59,15 @@ OUTDIR = os.path.join(WEB, "trails")
 PHOTODIR = os.path.join(WEB, "img", "landmarks")
 TRAILJSON = os.path.join(ROOT, "trails")
 ODR = os.path.join(ROOT, "watchwalks-ios", "Resources", "odr")
+BUNDLED = os.path.join(ROOT, "watchwalks-ios", "Resources", "map", "milestones")   # packs shipped in the app
+PRICING = os.path.join(ROOT, "pricing.json")
 GEO = os.path.join(ROOT, "watchwalks-ios", "Core", "Sources", "WatchWalksCore", "TrailGeo.swift")
 KT = os.path.join(ROOT, "watchwalks-android", "app", "src", "main", "java", "com", "watchwalks",
                   "companion", "data", "SampleData.kt")
 MARKETING = os.path.join(ROOT, "marketing")
 SITE = "https://watchwalks.com"
 CSS_V = "v=20260717"          # the site's cache-buster. Do not change it here alone.
-PAGE_CSS_V = "v=20260902"     # trailpage.css only — new file, its own buster.
+PAGE_CSS_V = "v=20261212"     # trailpage.css only. Change it when PAGE_CSS changes.
 
 sys.path.insert(0, WEB)
 sys.path.insert(0, MARKETING)
@@ -118,10 +115,6 @@ TYPE_WORD = {
     "camp": "Camp", "water": "Water", "forest": "Forest", "bridge": "Bridge",
     "town": "Town", "landmark": "Landmark",
 }
-
-# Pages that are deliberately kept out of the index (both carry <meta name="robots" content="noindex">).
-NOINDEX = {"coming-soon.html", "thanks.html", "_og.html"}
-
 
 # ── data ─────────────────────────────────────────────────────────────────────────────────────────
 def marketing_name(name):
@@ -203,19 +196,25 @@ def milestones(tid, packkey):
     # silently collapsed the pair — printing the return-leg photograph against the outbound landmark on
     # eight landmarks across four trails.
     photos = {}
-    man = os.path.join(ODR, packkey, "milestones", "manifest.json") if packkey else None
-    if man and os.path.exists(man):
-        for e in json.load(open(man, encoding="utf-8")).get("milestones", []):
+    # A pack is either downloaded on demand (ODR) or shipped inside the app (the Inca Trail).
+    mdir = None
+    for cand in ([os.path.join(ODR, packkey, "milestones"), os.path.join(BUNDLED, packkey)] if packkey else []):
+        if os.path.exists(os.path.join(cand, "manifest.json")):
+            mdir = cand
+            break
+    if mdir:
+        for e in json.load(open(os.path.join(mdir, "manifest.json"), encoding="utf-8")).get("milestones", []):
             i = e.get("index")
             if i is None or not e.get("image") or not (e.get("credit") or "").strip():
                 continue
+            i = int(i)
             if i >= len(raw) or raw[i].get("name") != e.get("name"):
                 print(f"  ! {tid}: manifest index {i} is {e.get('name')!r} but the trail says "
-                      f"{raw[i].get('name') if i < len(raw) else '<out of range>'!r} — photo dropped")
+                      f"{raw[i].get('name') if i < len(raw) else '<out of range>'!r}, photo dropped")
                 continue
-            src = os.path.join(ODR, packkey, "milestones", e["image"])
+            src = os.path.join(mdir, e["image"])
             if os.path.exists(src):
-                photos[i] = {"slug": e["slug"], "file": e["image"], "src": src,
+                photos[i] = {"slug": e["slug"], "file": e["image"], "src": src, "dir": packkey,
                              "credit": e["credit"].strip(), "source": e.get("source", "")}
 
     out = []
@@ -250,11 +249,45 @@ def image_size(path):
         return None
 
 
-# ── the sentences this file writes (everything else comes out of a data file) ────────────────────
-def _pick(options, seed):
-    return options[sum(ord(c) for c in seed) % len(options)]
+# ── the numbers (INSTALL_BLOCK.md section 2, with the coordinator's correction to the steps rule) ──
+STRIDE_CM = 72            # one step, in centimetres. The app's fixed stride.
+PACE = 5000               # the one stated pace
+PACE_SLOW = 3000
+assert abs(prof.KM_PER_DAY - PACE * STRIDE_CM / 100000) < 1e-9, "the site has two paces again"
 
 
+def days(km, steps=PACE):
+    """Whole days, ROUNDED UP, in whole centimetres so 36 km at 5,000 steps is 10 and never 11."""
+    return -(-round(km * 100000) // (steps * STRIDE_CM))
+
+
+def steps_for(km):
+    """Steps to walk the trail, ROUNDED UP: 43 km is 59,723 steps, the step that crosses the line."""
+    return -(-round(km * 100000) // STRIDE_CM)
+
+
+def span(n):
+    """The same words arrive.js prints: "12 days", "about 7 months", "about 2 years 8 months"."""
+    if n < 60:
+        return f"{n} day" if n == 1 else f"{n} days"
+    months = int(n / 30.44 + 0.5)          # Math.round, never Python's banker's rounding
+    if months < 24:
+        return f"about {months} months"
+    y, m = divmod(months, 12)
+    return f"about {y} years" + (f" {m} month" + ("" if m == 1 else "s") if m else "")
+
+
+def span_bare(n):
+    s = span(n)
+    return s[6:] if s.startswith("about ") else s
+
+
+def span_with_days(n):
+    """"12 days", or "7 months (217 days)" once the span stops being a day count."""
+    return span_bare(n) if n < 60 else f"{span_bare(n)} ({n:,} days)"
+
+
+# ── names in sentences ───────────────────────────────────────────────────────────────────────────
 _THE_ENDINGS = ("Trail", "Track", "Way", "Route", "Circuit", "Road", "Traverse", "Pilgrimage")
 
 
@@ -283,117 +316,280 @@ def eyebrow(t):
     return f"{c} \u00b7 {r}"
 
 
-def region_prose(region):
-    """The region as it can sit after a preposition.
+# The trail's name as it sits in the middle of a sentence ("Walk {the} from home"). The default is
+# with_article(); these are the names that rule gets wrong.
+THE_NAME = {
+    "nile": "the Nile",
+    "gr20": "the GR20",
+    "long-trail": "the Long Trail",
+    "kumano-kodo": "the Kumano Kodo",
+    "kungsleden": "Kungsleden",
+    "south-pole-last-degree": "the Last Degree to the South Pole",
+    "gr-r2": "the GR R2 across Réunion",
+    "torres-del-paine-w": "the Torres del Paine O Circuit",
+    "kilimanjaro": "Kilimanjaro by the Machame Route",
+    "kilimanjaro-lemosho": "Kilimanjaro by the Lemosho Route",
+    "mount-kenya": "Mount Kenya by the Chogoria Route",
+}
+# The name inside "Virtual {x} walk: {km} km from home", where the full name breaks the title.
+TITLE_NAME = {
+    "nile": "Nile",
+    "australian-alps": "Australian Alps",
+    "kungsleden": "Kungsleden",
+    "long-trail": "Long Trail",
+    "south-pole-last-degree": "South Pole Last Degree",
+    "gr-r2": "GR R2 Réunion",
+    "torres-del-paine-w": "Torres del Paine O Circuit",
+    "kilimanjaro": "Kilimanjaro Machame Route",
+    "kilimanjaro-lemosho": "Kilimanjaro Lemosho Route",
+    "mount-kenya": "Mount Kenya Chogoria Route",
+}
+H1_OVERRIDE = {
+    "kungsleden": "Walk Kungsleden, the King's Trail, from home",
+}
+# The first milestone and the destination as they read after "from" and "to". Each one is the data
+# name with an article added or a qualifier dropped. test_gen_trailpages.py checks that every entry
+# still shares a word with the name in the trail data, so none can drift into invention.
+START_PROSE = {
+    "pacific-crest": "the Southern Terminus",
+    "route-66": "the Begin Sign in Chicago",
+    "inca-road": "the Plaza de Armas in Cusco",
+    "larapinta-trail": "the Old Telegraph Station",
+    "long-trail": "the Massachusetts–Vermont line",
+    "south-pole-last-degree": "the 89°S start camp",
+    "bibbulmun": "Kalamunda",
+    "shikoku": "Ryozenji, Temple 1",
+    "jordan-trail": "Umm Qais",
+    "routeburn-track": "the Routeburn Shelter",
+    "atlas-traverse": "the Aït Bougmez Valley",
+}
+END_PROSE = {
+    "long-trail": "the Canadian border",
+    "south-pole-last-degree": "the Geographic South Pole",
+    "torres-del-paine-w": "the Base of the Towers",
+    "atlas-traverse": "the summit of Toubkal",
+    "routeburn-track": "the Divide",
+}
+# A trail whose first and last milestone are the same place is a loop. The Inca Road starts and
+# ends on the same square in Cusco under two spellings, so it is named here.
+LOOP_IDS = {"inca-road"}
 
-    ⚠️ "runs 3,940 km through USA" and "through USA (California)" are what you get for dropping a raw
-    data field into a sentence, and it would have shipped on eight pages. The parenthetical is a
-    qualifier for the stats strip, not for prose, so prose uses the part before it — nothing is
-    invented, only left out. The full string still appears verbatim in the page eyebrow.
+# The five trails the steps hub answers in full. Search volume was not measured: these are the
+# trails the audit's keyword map and the home page name.
+HUB_FAQ_IDS = ["camino", "appalachian", "inca-trail", "pacific-crest", "tour-du-mont-blanc"]
+
+
+def the_name(t):
+    if t["id"] in THE_NAME:
+        return THE_NAME[t["id"]]
+    a = with_article(t["name"])
+    return "the " + a[4:] if a.startswith("The ") else a
+
+
+def cap(s):
+    return s[:1].upper() + s[1:]
+
+
+def title_for(t):
+    return f"Virtual {TITLE_NAME.get(t['id'], t['name'])} walk: {t['km']:,} km from home"
+
+
+def h1_for(t):
+    return H1_OVERRIDE.get(t["id"]) or f"Walk {t['the']} from home"
+
+
+def campaign_tag(slug):
+    return "trail_" + slug[:20]
+
+
+# ── the catalogue: every number on every page starts here ────────────────────────────────────────
+def catalogue():
+    """The 41 trails with everything a page prints, each figure computed from the trail data.
+
+    pricing.json decides WHICH trails exist and which is free. trails/<id>.json gives the length
+    (its last milestone) and the landmarks. The app registry gives the display name, the region and
+    the destination. The three are checked against each other and the build stops if they disagree,
+    because a page built from two sources that differ is wrong on one of them.
     """
-    base = region.split(" (")[0].strip()
-    if base.startswith(("USA", "United ", "Netherlands", "Philippines")):
-        return "the " + base
-    return base
+    pricing = json.load(open(PRICING, encoding="utf-8"))
+    paid, free = set(pricing["trails"]), set(pricing["free"])
+    keys, bl = tile_keys(), blurbs()
+    ts = trails()
+    ids = {t["id"] for t in ts}
+    if ids != paid | free or paid & free:
+        raise SystemExit("pricing.json and the app registry list different trails: "
+                         f"{sorted(ids ^ (paid | free))}")
+    seen = {}
+    for t in ts:
+        if t["free"] != (t["id"] in free):
+            raise SystemExit(f"{t['id']}: the app registry and pricing.json disagree on free")
+        t["slug"] = slugify(t["name"])
+        if t["slug"] in seen:
+            raise SystemExit(f"slug collision: {t['slug']} ({t['id']} and {seen[t['slug']]})")
+        seen[t["slug"]] = t["id"]
+        t["blurb"] = scrub(bl.get(t["id"], ""))
+        t["pack"] = keys.get(t["id"], "")
+        ms = milestones(t["id"], t["pack"])
+        if len(ms) < 2 or ms[0]["km"] != 0:
+            raise SystemExit(f"{t['id']}: the trail data has no trailhead at 0 km")
+        if ms[-1]["km"] != t["km"]:
+            raise SystemExit(f"{t['id']}: last milestone is at {ms[-1]['km']} km, registry says {t['km']}")
+        t["ms"] = ms
+        t["n"] = len(ms)                       # landmarks, the trailhead included
+        t["places"] = len(ms) - 1              # places a walker reaches
+        t["loop"] = t["id"] in LOOP_IDS or ms[0]["name"] == ms[-1]["name"]
+        t["start"] = START_PROSE.get(t["id"], ms[0]["name"])
+        t["end"] = END_PROSE.get(t["id"], t["destination"].split(" (")[0])
+        t["the"] = the_name(t)
+        t["days"], t["days_slow"] = days(t["km"]), days(t["km"], PACE_SLOW)
+        t["steps"] = steps_for(t["km"])
+        t["tag"] = campaign_tag(t["slug"])
+        t["has_story"] = all(m["story"] for m in ms)
+    tags = [t["tag"] for t in ts]
+    if len(set(tags)) != len(tags) or any(len(x) > 26 for x in tags):
+        raise SystemExit("campaign tags must be unique and 26 characters or fewer")
+    return ts
 
 
-def _closer(n, has_story, has_photo, seed):
-    """The last line of the lead. It states what is actually on the page.
+def related(t, ts):
+    """Three other trails: the same continent first, then the nearest in length."""
+    others = [r for r in ts if r["id"] != t["id"]]
+    others.sort(key=lambda r: (r["continent"] != t["continent"], abs(r["km"] - t["km"]), r["name"]))
+    return others[:3]
 
-    ⚠️ The first draft promised "a photograph and a story for each" on every trail, which is a lie on
-    the four trails with no photographs and on the South Pole route, which carries no stories at all.
-    A page that promises material it does not have is worse than a short page.
-    """
-    if has_story and has_photo:
-        forms = [f"Below are the {n} places you pass, each with its photograph and its story.",
-                 f"All {n} landmarks are below, in walking order, with a photograph and the story of the place.",
-                 f"Here are its {n} landmarks, in the order you meet them, photographed and written up."]
-    elif has_story:
-        forms = [f"Below are the {n} places you pass, and what happened at each one.",
-                 f"All {n} landmarks are below, in walking order, with the story of each.",
-                 f"Here are its {n} landmarks, in the order you meet them, and what each one is."]
+
+# ── photographs ──────────────────────────────────────────────────────────────────────────────────
+WEBP_W = 800
+WEBP_MAX = 120_000
+OG_W, OG_H = 1200, 630
+
+
+def _stale(dest, src):
+    return not os.path.exists(dest) or os.path.getmtime(dest) < os.path.getmtime(src)
+
+
+def make_webp(src, dest):
+    """The photograph at 800 px wide as WebP, 120 KB or less. A resize and a change of file format:
+    nothing is drawn on it and it is not cropped."""
+    from PIL import Image, ImageOps
+    import io
+    with Image.open(src) as im:
+        im = ImageOps.exif_transpose(im).convert("RGB")
+        # 800 px wide at most, and 1,000 px tall at most so a portrait shot is not three screens
+        # of pixels. A few photographs are all fine detail (scree, forest canopy) and will not fit
+        # in 120 KB at that size, so those step down in size and quality until they do.
+        base = min(1.0, WEBP_W / im.width, 1000 / im.height)
+        for scale, q in [(1, 46), (1, 40), (0.8, 46), (0.8, 36), (0.65, 40), (0.65, 28), (0.5, 30)]:
+            f = base * scale
+            small = im if f >= 1 else im.resize((round(im.width * f), round(im.height * f)), Image.LANCZOS)
+            buf = io.BytesIO()
+            small.save(buf, "WEBP", quality=q, method=6)
+            if buf.tell() <= WEBP_MAX:
+                break
+        else:
+            raise SystemExit(f"could not get {src} under {WEBP_MAX} bytes")
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    open(dest, "wb").write(buf.getvalue())
+
+
+def make_og(src, dest):
+    """The share image: the photograph cut to 1200 by 630 from its centre. Nothing is drawn on it."""
+    from PIL import Image, ImageOps
+    with Image.open(src) as im:
+        im = ImageOps.exif_transpose(im).convert("RGB")
+        im = ImageOps.fit(im, (OG_W, OG_H), Image.LANCZOS, centering=(0.5, 0.5))
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        im.save(dest, "JPEG", quality=80, optimize=True, progressive=True)
+
+
+def prepare_images(t, dry, no_photos):
+    """Copy each source JPEG, write its WebP, and write the trail's share image."""
+    made = 0
+    for m in t["ms"]:
+        p = m["photo"]
+        if not p:
+            continue
+        p["pack"] = p["dir"]
+        stem = os.path.splitext(p["file"])[0]
+        jpg = os.path.join(PHOTODIR, p["pack"], p["file"])
+        webp = os.path.join(PHOTODIR, p["pack"], stem + ".webp")
+        p["webp"] = stem + ".webp"
+        if not (dry or no_photos):
+            os.makedirs(os.path.dirname(jpg), exist_ok=True)
+            if not (os.path.exists(jpg) and os.path.getsize(jpg) == os.path.getsize(p["src"])):
+                shutil.copy2(p["src"], jpg)          # the source, kept unmodified
+            if _stale(webp, p["src"]):
+                make_webp(p["src"], webp)
+                made += 1
+        if os.path.exists(webp):
+            p["w"], p["h"] = image_size(webp)
+            p["bytes"] = os.path.getsize(webp)
+        else:
+            m["photo"] = None                         # no file, so no <img>
+    first = next((m for m in t["ms"] if m["photo"]), None)
+    og = os.path.join(WEB, "img", "og", t["slug"] + ".jpg")
+    src = first["photo"]["src"] if first else os.path.join(WEB, "img", "trailmaps", t["id"] + ".webp")
+    if not (dry or no_photos) and os.path.exists(src) and _stale(og, src):
+        make_og(src, og)
+    t["og"] = f"{SITE}/img/og/{t['slug']}.jpg" if os.path.exists(og) else f"{SITE}/img/home/og-machu-picchu.jpg"
+    t["og_alt"] = (f"{first['name']} on {t['the']}" if first
+                   else f"Satellite route map of {t['the']}")
+    return made
+
+
+# ── the sentences this file writes (the wording is section C4 of marketing/AUDIT_2026-12.md) ─────
+def first_line(t):
+    d = span_bare(t["days"])
+    if t["loop"]:
+        return f"{t['km']:,} km, starting and ending at {t['start']}. About {d} with the steps you already take."
+    return f"{t['km']:,} km from {t['start']} to {t['end']}. About {d} with the steps you already take."
+
+
+def meta_description(t):
+    d = span_bare(t["days"])
+    tail = f"{t['n']} landmarks, each with a story." if t["has_story"] else f"{t['n']} landmarks along the way."
+    full = (f"Walk all {t['km']:,} km of {t['the']} from home with your everyday steps. "
+            f"About {d} at 5,000 steps a day. {tail}")
+    if len(full) <= 155:
+        return full
+    return f"Walk all {t['km']:,} km of {t['the']} from home. About {d} at 5,000 steps a day. {tail}"
+
+
+def questions(t):
+    """The three questions, used for the visible text AND the FAQPage data so they cannot differ."""
+    the = t["the"]
+    if t["loop"]:
+        a1 = f"{t['km']:,} km, a loop that starts and ends at {t['start']}."
     else:
-        forms = [f"Below are the {n} landmarks, in the order you reach them.",
-                 f"All {n} landmarks are listed below, in walking order.",
-                 f"Here are its {n} landmarks, in the order the route meets them."]
-    return _pick(forms, seed)
-
-
-def lead_copy(t, n_landmarks, dur, has_story, has_photo, first_landmark=""):
-    """The one paragraph under the h1. Assembled from four varied slots rather than one fixed
-    sentence — 41 pages opening identically is the uniform-repetition tell BRAND §5 names outright.
-
-    The short "you begin at X" line is not filler: it is the trail's real first milestone, it names a
-    place (BRAND §2 wants the place, not "amazing experiences"), and it breaks a three-sentence
-    paragraph of near-identical length, which slopcheck flags as the strongest AI rhythm tell after
-    word choice.
-    """
-    a = with_article(t["name"])
-    km = f"{t['km']:,}"
-    reg = region_prose(t["region"])
-    opens = [
-        f"{t['name']} runs {km} km through {reg} and finishes at {t['destination']}.",
-        f"{km} km through {reg}, ending at {t['destination']}.",
-        f"There are {km} km between the two ends of {a}, and {t['destination']} is the far one.",
-        f"{t['name']} crosses {reg} for {km} km and ends at {t['destination']}.",
+        a1 = f"{t['km']:,} km, from {t['start']} to {t['end']}."
+    return [
+        (f"How long is {the}?", a1),
+        (f"How many steps is {the}?", f"About {t['steps']:,} steps at an average stride."),
+        ("How long would it take with everyday steps?",
+         f"About {span_with_days(t['days'])} at 5,000 steps a day, or "
+         f"{span_with_days(t['days_slow'])} at 3,000."),
     ]
-    paces = [
-        f"Watch Walks moves you along it with the steps you already take, so it's {dur} at 5,000 "
-        f"steps a day.",
-        f"Your ordinary week counts toward all of it: at 5,000 steps a day that's {dur}, with no "
-        f"flights and no leave.",
-        f"At 5,000 steps a day it's {dur} of the walking you do anyway.",
-    ]
-    starts = [f"You begin at {first_landmark}.",
-              f"It starts at {first_landmark}.",
-              f"The first landmark is {first_landmark}."]
-    out = [_pick(opens, t["id"])]
-    if first_landmark:
-        out.append(_pick(starts, t["id"] + "s"))
-    out.append(_pick(paces, t["id"] + "p"))
-    out.append(_closer(n_landmarks, has_story, has_photo, t["id"] + "c"))
-    return " ".join(out)
 
 
-def cta_copy(t):
-    a = with_article(t["name"])
+def arrive_words(t):
+    """(the fallback sentence, the words before the date) for the arrival field."""
+    where = f"you are back at {t['start']}" if t["loop"] else f"you reach {t['end']}"
+    return f"At 5,000 steps a day {where} in {span(t['days'])}.", where
+
+
+def under_badges(t):
     if t["free"]:
-        price = "This trail is free."
-    else:
-        price = "The Inca Trail is free; this one is a one-time purchase with no subscription."
-    return (f"Your watch is already counting these steps. Watch Walks spends them on {a}, all "
-            f"{t['km']:,} km of it, and hands you each landmark as you reach it. There's no route "
+        return "The whole Inca Trail is free in the app."
+    return (f"{cap(t['the'])} is bought once in the app, with no subscription. "
+            "The Inca Trail is free, so you can arrive somewhere first.")
+
+
+def closing_copy(t):
+    """The paragraph under the second install block. appstore/test_no_stale_claims.py checks that
+    this sentence is written here and is on every trail page."""
+    price = "This trail is free." if t["free"] else "This trail is bought once, with no subscription."
+    return (f"Your phone already counts these steps. There's no route "
             f"recording and no account needed. {price}")
-
-
-def landmarks_intro(n, with_photos):
-    if with_photos:
-        return (f"{n} landmarks, in walking order. Each photograph is by the person credited beneath "
-                f"it, used as they licensed it.")
-    return f"{n} landmarks, in walking order."
-
-
-def meta_description(t, n_landmarks, dur, has_story, has_photo):
-    a = with_article(t["name"])
-    km = f"{t['km']:,}"
-    reg = region_prose(t["region"])
-    if has_story and has_photo:
-        what = f"All {n_landmarks} landmarks, with photographs and stories."
-        of = "in walking order, with a photograph and a story for each"
-    elif has_story:
-        what = f"All {n_landmarks} landmarks, with the story of each."
-        of = "in walking order, with the story of each"
-    else:
-        what = f"All {n_landmarks} landmarks, in walking order."
-        of = "in walking order"
-    forms = [
-        f"{t['name']}: {km} km through {reg} to {t['destination']}, and the {n_landmarks} "
-        f"landmarks along the way. Walk the route with your everyday steps in Watch Walks.",
-        f"How long is {a}? {km} km, ending at {t['destination']}, and that's {dur} at 5,000 steps "
-        f"a day. {what}",
-        f"The {n_landmarks} landmarks of {a}, {of}. {km} km through {reg} to {t['destination']}.",
-    ]
-    return _pick(forms, t["id"] + "meta")
 
 
 def check_copy(label, text, strict, problems):
@@ -406,27 +602,90 @@ def check_copy(label, text, strict, problems):
     return hard, soft
 
 
-# ── page ─────────────────────────────────────────────────────────────────────────────────────────
-def _reroot(block):
+# ── shared page parts ────────────────────────────────────────────────────────────────────────────
+IOS_URL = "https://apps.apple.com/app/apple-store/id6787276123?pt=129119775&amp;ct={tag}&amp;mt=8"
+PLAY_URL = ("https://play.google.com/store/apps/details?id=com.watchwalks.companion&amp;referrer="
+            "utm_source%3Dwatchwalks.com%26utm_medium%3Dwebsite%26utm_campaign%3D{tag}")
+NOTE = ('Works with your phone alone. A watch is optional. '
+        '<a href="{P}get.html">Apple Watch, Wear OS and Garmin</a>')
+LEAD = "Walk this trail with your everyday steps."
+
+
+def install_block(P, tag, lead="", extra=""):
+    """The install block, copied from INSTALL_BLOCK.md. One badge set a page."""
+    out = ['    <div class="install">\n']
+    if lead:
+        out.append(f'      <p class="install-lead">{html.escape(lead)}</p>\n')
+    out.append(
+        '      <div class="badges">\n'
+        f'        <a class="badge badge-ios" data-store="ios" href="{IOS_URL.format(tag=tag)}">'
+        f'<img src="{P}img/badges/app-store.svg" alt="Download on the App Store" width="144" height="48"></a>\n'
+        f'        <a class="badge badge-android" data-store="android" href="{PLAY_URL.format(tag=tag)}">'
+        f'<img src="{P}img/badges/google-play.png" alt="Get it on Google Play" width="186" height="72"></a>\n'
+        f'        <p class="install-qr"><img src="{P}img/badges/qr-get.svg" alt="" width="76" height="76"> '
+        'On a computer? Point your phone camera here.</p>\n'
+        '      </div>\n'
+        f'      <p class="install-note">{NOTE.format(P=P)}</p>\n')
+    if extra:
+        out.append(f'      <p class="install-note">{html.escape(extra)}</p>\n')
+    out.append('    </div>\n')
+    return "".join(out)
+
+
+def install_again(P, tag, lead=LEAD):
+    return (
+        '    <div class="install install-again">\n'
+        f'      <p class="install-lead">{html.escape(lead)}</p>\n'
+        f'      <a class="btn" data-store="auto" data-ct="{tag}" href="{P}get.html">Get Watch Walks</a>\n'
+        f'      <p class="install-note"><a data-store="ios" href="{IOS_URL.format(tag=tag)}">App Store</a> or '
+        f'<a data-store="android" href="{PLAY_URL.format(tag=tag)}">Google Play</a></p>\n'
+        '    </div>\n')
+
+
+def _reroot(block, P):
     """Rewrite the site chrome's own relative links for a page one directory down."""
-    return re.sub(r'((?:href|src)=")(?!https?:|mailto:|tel:|#|\.\./|/)', '\\1../', block)
+    if not P:
+        return block
+    return re.sub(r'((?:href|src)=")(?!https?:|mailto:|tel:|#|\.\./|/)', '\\1' + P, block)
 
 
-def site_chrome():
-    """Take the header and footer VERBATIM from contact.html and re-root their links.
-
-    ⚠️ These were hand-copied at first and were already wrong within the hour: contact.html's footer
-    carries a `.foot-social` block with the Instagram and Facebook links, and the copy silently
-    dropped it — which no test caught and only the screenshot showed. Chrome that is copied drifts;
-    chrome that is read cannot.
-    """
+def site_chrome(P=""):
+    """The header and footer, read from contact.html so they cannot drift, and the stylesheet
+    address with the cache buster that page carries."""
     src = open(os.path.join(WEB, "contact.html"), encoding="utf-8").read()
     hdr = src[src.index("<header>"):src.index("</header>") + len("</header>")]
     ftr = src[src.index("<footer>"):src.index("</footer>") + len("</footer>")]
-    return _reroot(hdr), _reroot(ftr)
+    css = re.search(r'href="(styles\.css\?v=\d+)"', src).group(1)
+    return _reroot(hdr, P), _reroot(ftr, P), css
 
 
-def head_and_nav(title, desc, canon, og_image, extra_head, header):
+def header_for(hdr, tag):
+    """The header button carries the page's own campaign tag, never the one it was copied with."""
+    out, n = re.subn(r'(<a class="btn-nav" data-store="auto" data-ct=")[^"]*(")', r"\g<1>" + tag + r"\g<2>", hdr)
+    if n != 1:
+        raise SystemExit("the header's Get Watch Walks button has changed shape: check INSTALL_BLOCK.md")
+    return out
+
+
+def ld(obj):
+    s = json.dumps(obj, ensure_ascii=False, indent=1)
+    json.loads(s)   # parses, or the build stops here
+    return '<script type="application/ld+json">\n' + s.replace("</", "<\\/") + '\n</script>\n'
+
+
+def crumbs_ld(*pairs):
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [{"@type": "ListItem", "position": i, "name": n, "item": u}
+                                for i, (n, u) in enumerate(pairs, 1)]}
+
+
+def faq_ld(qa):
+    return {"@context": "https://schema.org", "@type": "FAQPage",
+            "mainEntity": [{"@type": "Question", "name": q,
+                            "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
+
+
+def head(P, title, desc, canon, og_image, og_alt, og_type, extra_head, css):
     e = html.escape
     return f"""<!doctype html>
 <html lang="en">
@@ -436,112 +695,118 @@ def head_and_nav(title, desc, canon, og_image, extra_head, header):
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{e(canon)}">
-<meta property="og:type" content="article">
+<meta name="theme-color" content="#1F5C3D">
+<meta name="apple-itunes-app" content="app-id=6787276123">
+<meta property="og:type" content="{og_type}">
 <meta property="og:site_name" content="Watch Walks">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(canon)}">
 <meta property="og:image" content="{e(og_image)}">
+<meta property="og:image:width" content="{OG_W}">
+<meta property="og:image:height" content="{OG_H}">
+<meta property="og:image:alt" content="{e(og_alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{e(title)}">
 <meta name="twitter:description" content="{e(desc)}">
 <meta name="twitter:image" content="{e(og_image)}">
-<meta name="theme-color" content="#1F5C3D">
-<link rel="icon" type="image/svg+xml" href="../favicon.svg">
-<link rel="apple-touch-icon" href="../favicon.svg">
-<link rel="stylesheet" href="../styles.css?{CSS_V}">
-<link rel="stylesheet" href="../trailpage.css?{PAGE_CSS_V}">
+<link rel="icon" type="image/svg+xml" href="{P}favicon.svg">
+<link rel="apple-touch-icon" href="{P}favicon.svg">
+<link rel="stylesheet" href="{P}{css}">
+<link rel="stylesheet" href="{P}trailpage.css?{PAGE_CSS_V}">
 {extra_head}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-{header}
 """
 
 
-FOOTER_TAIL = """
-
-<script src="../openin.js"></script>
-</body>
-</html>
-"""
-
-
-def jsonld(t, url, ms, og_image):
-    """BreadcrumbList + a TouristTrip whose itinerary is the real landmark list with real coordinates.
-
-    Validated by json.dumps/loads on the way out — a structured-data block that does not parse is worse
-    than none, because it fails silently and nothing on the page shows it.
-    """
-    crumbs = {
-        "@context": "https://schema.org", "@type": "BreadcrumbList",
-        "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "Watch Walks", "item": SITE + "/"},
-            {"@type": "ListItem", "position": 2, "name": "Trails", "item": SITE + "/trails.html"},
-            {"@type": "ListItem", "position": 3, "name": t["name"], "item": url},
-        ],
-    }
-    items = []
-    for i, m in enumerate(ms, 1):
-        place = {"@type": "TouristAttraction" if m["type"] in ("landmark", "summit", "pass", "town")
-                 else "Place", "name": m["name"], "url": url + "#" + m["anchor"]}
-        if m["story"]:
-            place["description"] = m["story"]
-        if m["lat"] is not None and m["lng"] is not None:
-            place["geo"] = {"@type": "GeoCoordinates", "latitude": round(float(m["lat"]), 6),
-                            "longitude": round(float(m["lng"]), 6)}
-        if m["photo"]:
-            place["image"] = f"{SITE}/img/landmarks/{m['photo']['pack']}/{m['photo']['file']}"
-        items.append({"@type": "ListItem", "position": i, "item": place})
-
-    # ⚠️ ONLY PROPERTIES schema.org ACTUALLY DEFINES ON Trip/TouristTrip go in here. The first cut
-    # carried `distance` and `arrivalPlace`, which read as obviously right and are on neither type
-    # (Trip defines arrivalTime, departureTime, itinerary, offers, partOfTrip, provider, subTrip;
-    # TouristTrip adds touristType). Invented properties are ignored silently, which is exactly how
-    # structured data rots — so the distance and the destination go in the description, where they
-    # are read.
-    desc = t["blurb"] + " " if t["blurb"] else ""
-    trip = {
-        "@context": "https://schema.org", "@type": "TouristTrip",
-        "name": t["name"], "url": url, "image": og_image,
-        "description": (f"{desc}{t['name']} runs {t['km']} km through {t['region']}, "
-                        f"finishing at {t['destination']}."),
-        "touristType": "Walkers",
-        "itinerary": {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": items},
-    }
-    out = []
-    for obj in (crumbs, trip):
-        s = json.dumps(obj, ensure_ascii=False, indent=1)
-        json.loads(s)   # parses, or this build stops here
-        out.append('<script type="application/ld+json">\n' + s + '\n</script>\n')
-    return "".join(out)
+def tail(P, arrive=True):
+    """store.js is loaded without defer, at the end of the body, as on the pages package 1 built."""
+    return ("\n\n"
+            f'<script src="{P}openin.js"></script>\n'
+            f'<script src="{P}store.js"></script>\n'
+            + (f'<script src="{P}arrive.js"></script>\n' if arrive else "")
+            + "</body>\n</html>\n")
 
 
-def render(t, ms, related, dur, strict, problems):
+HOME_OG = SITE + "/img/home/og-machu-picchu.jpg"
+HOME_OG_ALT = "Machu Picchu, with the words: Your everyday steps reach Machu Picchu in 12 days"
+
+
+def arrive_field(t, indent="    "):
     e = html.escape
-    n = len(ms)
-    withphoto = sum(1 for m in ms if m["photo"])
-    slug = t["slug"]
-    url = f"{SITE}/trails/{slug}.html"
-    og_image = f"{SITE}/img/trailmaps/{t['id']}.webp"
-    colour = TRAIL_COLOR.get(t["id"])
+    fallback, where = arrive_words(t)
+    i = indent
+    return (
+        f'{i}<div class="arrive">\n'
+        f'{i}  <p class="arrive-answer" data-arrive-fallback>{e(fallback)}</p>\n'
+        f'{i}  <div data-arrive-live hidden>\n'
+        f'{i}    <label for="steps">How many steps do you walk on an ordinary day?</label>\n'
+        f'{i}    <input id="steps" class="arrive-steps" data-arrive-steps type="text" inputmode="numeric" '
+        'autocomplete="off" maxlength="6" value="5,000"><span class="arrive-unit">steps a day</span>\n'
+        f'{i}    <p class="arrive-answer" aria-live="polite">At <span data-arrive-echo>5,000</span> steps a day '
+        f'{e(where)} on <time data-arrive-date></time>.</p>\n'
+        f'{i}  </div>\n'
+        f'{i}</div>\n')
 
-    has_story = any(m["story"] for m in ms)
-    has_photo = withphoto > 0
-    title = f"{t['name']} — {t['km']:,} km and its {n} landmarks | Watch Walks"
-    desc = meta_description(t, n, dur, has_story, has_photo)
-    lead = lead_copy(t, n, dur, has_story, has_photo, ms[0]["name"] if ms else "")
-    cta = cta_copy(t)
-    intro = landmarks_intro(n, has_photo)
-    for label, txt in (("lead", lead), ("cta", cta), ("meta", desc)):
+
+# ── the trail page ───────────────────────────────────────────────────────────────────────────────
+PAGE_BUDGET = 1_000_000       # bytes after a full scroll, section B5
+BUDGET_MARGIN = 15_000
+
+
+def _fixed_weight():
+    """Everything a trail page loads besides its own HTML, its map and its photographs."""
+    files = ["styles.css", "trailpage.css", "openin.js", "store.js", "arrive.js", "favicon.svg",
+             "img/badges/app-store.svg", "img/badges/google-play.png", "img/badges/qr-get.svg"]
+    n = sum(os.path.getsize(os.path.join(WEB, f)) for f in files if os.path.exists(os.path.join(WEB, f)))
+    fonts = os.path.join(WEB, "fonts")
+    if os.path.isdir(fonts):
+        n += sum(os.path.getsize(os.path.join(fonts, f)) for f in os.listdir(fonts))
+    return n
+
+
+def inline_photo_count(t, html_bytes):
+    """How many photographs load as the page scrolls. The rest wait behind a closed <details>, so
+    a trail with 118 photographs still weighs 1 MB or less after a full scroll."""
+    mapf = os.path.join(WEB, "img", "trailmaps", t["id"] + ".webp")
+    left = PAGE_BUDGET - BUDGET_MARGIN - _fixed_weight() - html_bytes
+    left -= os.path.getsize(mapf) if os.path.exists(mapf) else 0
+    k = 0
+    for m in t["ms"]:
+        if not m["photo"]:
+            continue
+        left -= m["photo"].get("bytes", WEBP_MAX)
+        if left < 0:
+            break
+        k += 1
+    return k
+
+
+def trail_jsonld(t, url):
+    return (ld(crumbs_ld(("Watch Walks", SITE + "/"), ("Trails", SITE + "/trails.html"), (t["name"], url)))
+            + ld(faq_ld(questions(t))))
+
+
+def render_trail(t, ts, strict, problems, inline=None):
+    e = html.escape
+    P = "../"
+    url = f"{SITE}/trails/{t['slug']}.html"
+    title, h1, desc, lead = title_for(t), h1_for(t), meta_description(t), first_line(t)
+    qa = questions(t)
+    for label, txt in (("lead", lead), ("meta", desc), ("badges", under_badges(t)),
+                       ("closing", closing_copy(t))):
         check_copy(f"{t['id']}/{label}", txt, strict, problems)
+    if len(title) > 60 or len(desc) > 155 or "Virtual" not in title:
+        raise SystemExit(f"{t['id']}: title is {len(title)} characters, description {len(desc)}")
 
-    hdr, ftr = site_chrome()
-    parts = [head_and_nav(title, desc, url, og_image, jsonld(t, url, ms, og_image), hdr)]
+    hdr, ftr, css = site_chrome(P)
+    colour = TRAIL_COLOR.get(t["id"])
     style = f' style="--tc:{colour}"' if colour else ""
-    parts.append(f'\n<main id="main" tabindex="-1" class="wrap tp"{style}>\n')
-
-    # breadcrumb — the visible twin of the BreadcrumbList above
+    parts = [head(P, title, desc, url, t["og"], t["og_alt"], "article", trail_jsonld(t, url), css),
+             header_for(hdr, t["tag"])]
+    parts.append(f'\n\n<main id="main" tabindex="-1" class="wrap tp" data-arrive data-km="{t["km"]}"{style}>\n')
     parts.append(
         '  <nav class="bc" aria-label="Breadcrumb">\n'
         '    <a href="../index.html">Home</a> <span aria-hidden="true">/</span> '
@@ -549,100 +814,285 @@ def render(t, ms, related, dur, strict, problems):
         f'<span aria-current="page">{e(t["name"])}</span>\n'
         '  </nav>\n\n')
 
-    # hero
-    tag = '<span class="tag free">Free</span>' if t["free"] else ""
+    # first screen: the h1, the first line, the badges, the visitor's own date
     parts.append(
         '  <section class="tp-hero">\n'
         f'    <span class="eyebrow">{e(eyebrow(t))}</span>\n'
-        f'    <h1>{e(t["name"])} {tag}</h1>\n')
+        f'    <h1>{e(h1)}</h1>\n'
+        f'    <p class="lead">{e(lead)}</p>\n')
+    parts.append(install_block(P, t["tag"], LEAD, under_badges(t)))
+    parts.append(arrive_field(t))
     if t["blurb"]:
         parts.append(f'    <p class="tp-blurb">{e(t["blurb"])}</p>\n')
-    parts.append(f'    <p class="lead">{e(lead)}</p>\n')
-    parts.append(
-        '    <ul class="tp-stats">\n'
-        f'      <li><b>{t["km"]:,}</b><span>km end to end</span></li>\n'
-        f'      <li><b>{n}</b><span>landmarks</span></li>\n'
-        f'      <li><b>{e(dur.replace("about ", ""))}</b><span>at 5,000 steps a day</span></li>\n'
-        f'      <li><b>{e(t["destination"])}</b><span>finishes at</span></li>\n'
-        '    </ul>\n')
     mapfile = os.path.join(WEB, "img", "trailmaps", t["id"] + ".webp")
     if os.path.exists(mapfile):
         parts.append(
             f'    <img class="tp-map" src="../img/trailmaps/{t["id"]}.webp" width="680" height="430"\n'
-            f'         alt="Satellite route map of {e(t["name"])}" loading="eager" decoding="async">\n')
+            f'         alt="Satellite route map of {e(t["the"])}" loading="lazy" decoding="async">\n')
     parts.append('  </section>\n\n')
 
-    # landmarks
-    parts.append('  <section class="tp-lms">\n')
-    parts.append(f'    <h2 id="landmarks">The landmarks of {e(t["name"])}</h2>\n')
-    parts.append(f'    <p class="sub">{e(intro)}</p>\n')
-    if ms:
-        parts.append('    <ol class="lm-list">\n')
-        for m in ms:
-            parts.append(f'      <li class="lm" id="{e(m["anchor"])}">\n')
-            if m["photo"]:
-                p = m["photo"]
-                dim = f' width="{p["w"]}" height="{p["h"]}"' if p.get("w") else ""
-                parts.append(
-                    '        <figure class="lm-shot">\n'
-                    f'          <img src="../img/landmarks/{p["pack"]}/{p["file"]}"{dim} loading="lazy"\n'
-                    f'               decoding="async" alt="{e(m["name"])} on {e(with_article(t["name"]))}">\n'
-                    # ⛔ The credit sits with the image. CC BY-SA is not satisfied by a credits page alone.
-                    f'          <figcaption>Photo: {e(p["credit"])}</figcaption>\n'
-                    '        </figure>\n')
-            parts.append('        <div class="lm-body">\n')
-            # Escape each field, THEN join with the entity. Escaping the joined string turns the
-            # separator into a literal "&middot;" on the page.
-            bits = []
-            if m["km"] is not None:
-                bits.append(e(f'{m["km"]:,.0f} km in'))
-            if TYPE_WORD.get(m["type"]):
-                bits.append(e(TYPE_WORD[m["type"]]))
-            if bits:
-                parts.append(f'          <p class="lm-meta">{" &middot; ".join(bits)}</p>\n')
-            parts.append(f'          <h3>{e(m["name"])}</h3>\n')
-            if m["story"]:
-                parts.append(f'          <p class="lm-story">{e(m["story"])}</p>\n')
-            parts.append('        </div>\n      </li>\n')
-        parts.append('    </ol>\n')
-    parts.append('  </section>\n\n')
-
-    # honest CTA
+    # the three questions, as visible text
     parts.append(
-        '  <section class="tp-cta">\n'
-        f'    <h2>Walking {e(with_article(t["name"]))}</h2>\n'
-        f'    <p>{e(cta)}</p>\n'
-        '    <p><a class="btn" href="../index.html#get">Get Watch Walks</a></p>\n'
-        '    <p class="sub"><a href="../faq.html">Questions</a> &middot; '
-        '<a href="../compatibility.html">Which watches work</a> &middot; '
-        '<a href="../attribution.html">Photograph credits in full</a></p>\n'
-        '  </section>\n\n')
+        '  <section class="tp-qa">\n'
+        f'    <h2>{e(cap(t["the"]))} in kilometres, steps and days</h2>\n'
+        '    <dl class="qa">\n')
+    for q, a in qa:
+        parts.append(f'      <dt>{e(q)}</dt>\n      <dd>{e(a)}</dd>\n')
+    parts.append(
+        '    </dl>\n'
+        '    <p class="tp-note">Watch Walks counts each step as 0.72 m, so 5,000 steps is 3.6 km. Days are rounded up. '
+        'There is no pace to keep and no deadline. '
+        '<a href="../how-many-steps.html">See every trail in steps and days</a></p>\n')
+    shot = os.path.join(WEB, "img", "trailshots", t["id"] + ".webp")
+    if os.path.exists(shot):
+        w, h = image_size(shot)
+        parts.append(
+            '    <figure class="tp-shot">\n'
+            f'      <img src="../img/trailshots/{t["id"]}.webp" width="{w}" height="{h}" loading="lazy" decoding="async"\n'
+            f'           alt="The Watch Walks app showing progress along {e(t["the"])}">\n'
+            '    </figure>\n')
+    parts.append('  </section>\n\n')
 
-    if related:
-        parts.append('  <section class="tp-rel">\n'
-                     f'    <h2>Other trails in {e(t["continent"])}</h2>\n'
-                     '    <ul class="rel-list">\n')
-        for r in related:
-            parts.append(f'      <li><a href="{r["slug"]}.html">{e(r["name"])}</a> '
-                         f'<span>{r["km"]:,} km &middot; {e(r["region"])}</span></li>\n')
-        parts.append('    </ul>\n'
-                     '    <p class="sub"><a href="../trails.html">See all 41 trails</a></p>\n'
-                     '  </section>\n')
+    # the places
+    ms = t["ms"]
+    photos = sum(1 for m in ms if m["photo"])
+    parts.append('  <section class="tp-lms">\n')
+    parts.append(f'    <h2 id="landmarks">{t["places"]} places you arrive at</h2>\n')
+    sub = (f'You start at {e(ms[0]["name"])}. The day beside each place is the day you reach it at '
+           '<span data-arrive-echo>5,000</span> steps a day.')
+    if photos:
+        sub += (' Each photograph is by the person credited beneath it. '
+                '<a href="../attribution.html">Credits in full</a>')
+    parts.append(f'    <p class="sub">{sub}</p>\n')
+    parts.append('    <ol class="lm-list" start="0">\n')
+    shown = 0
+    for m in ms:
+        km = m["km"]
+        kmtxt = f"{km:,.0f}" if float(km).is_integer() else f"{km:,.1f}"
+        row = f' data-km="{km:g}"' if km else ""
+        parts.append(f'      <li class="lm" id="{e(m["anchor"])}"{row}>\n')
+        if m["photo"]:
+            p = m["photo"]
+            fig = (
+                '<figure class="lm-shot">\n'
+                f'          <img src="../img/landmarks/{p["pack"]}/{p["webp"]}" width="{p["w"]}" height="{p["h"]}" loading="lazy"\n'
+                f'               decoding="async" alt="{e(m["name"])} on {e(t["the"])}">\n'
+                # The credit sits with the image. A credits page alone does not meet the licence.
+                f'          <figcaption>Photo: {e(p["credit"])}</figcaption>\n'
+                '        </figure>\n')
+            if inline is None or shown < inline:
+                parts.append('        ' + fig)
+            else:
+                parts.append(f'        <details class="lm-more"><summary>Photograph of {e(m["name"])}</summary>\n'
+                             f'        {fig}        </details>\n')
+            shown += 1
+        parts.append('        <div class="lm-body">\n')
+        bits = []
+        if km:
+            bits.append(f'<span data-arrive-day>Day {days(km):,}</span>')
+            bits.append(e(f"{kmtxt} km"))
+        if TYPE_WORD.get(m["type"]):
+            bits.append(e(TYPE_WORD[m["type"]]))
+        if bits:
+            parts.append(f'          <p class="lm-meta">{" &middot; ".join(bits)}</p>\n')
+        parts.append(f'          <h3>{e(m["name"])}</h3>\n')
+        if m["story"]:
+            parts.append(f'          <p class="lm-story">{e(m["story"])}</p>\n')
+        parts.append('        </div>\n      </li>\n')
+    parts.append('    </ol>\n  </section>\n\n')
 
+    # second install block, then the way on
+    parts.append('  <section class="tp-cta">\n')
+    parts.append(install_again(P, t["tag"]))
+    parts.append(f'    <p class="tp-note">{e(closing_copy(t))}</p>\n')
+    parts.append('  </section>\n\n')
+
+    parts.append('  <section class="tp-rel">\n'
+                 '    <h2>Three more trails</h2>\n'
+                 '    <ul class="rel-list">\n')
+    for r in related(t, ts):
+        parts.append(f'      <li><a href="{r["slug"]}.html">{e(r["name"])}</a> '
+                     f'<span>{r["km"]:,} km &middot; {e(span(r["days"]))} at 5,000 steps a day</span></li>\n')
+    parts.append('    </ul>\n'
+                 f'    <p class="sub"><a href="../trails.html">See all {len(ts)} trails</a> &middot; '
+                 '<a href="../how-many-steps.html">How many steps is each trail?</a> &middot; '
+                 '<a href="../faq.html">Questions</a></p>\n'
+                 '  </section>\n')
     parts.append('\n</main>\n\n')
     parts.append(ftr)
-    parts.append(FOOTER_TAIL)
+    parts.append(tail(P))
+    return "".join(parts)
+
+
+# ── the steps hub ────────────────────────────────────────────────────────────────────────────────
+def hub_questions(ts):
+    byid = {t["id"]: t for t in ts}
+    out = []
+    for tid in HUB_FAQ_IDS:
+        t = byid[tid]
+        out.append((f"How many steps is {t['the']}?",
+                    f"About {t['steps']:,} steps at an average stride. {cap(t['the'])} is {t['km']:,} km, "
+                    f"which is about {span_with_days(t['days'])} at 5,000 steps a day."))
+    return out
+
+
+def render_hub(ts, strict, problems):
+    e = html.escape
+    n = len(ts)
+    url = SITE + "/how-many-steps.html"
+    title = f"How many steps to walk the Camino and {n - 1} more trails"
+    desc = (f"How many steps it takes to walk the Camino de Santiago, the Appalachian Trail, the Inca Trail "
+            f"and {n - 3} more, and how many days at your own pace.")
+    intro = "Every trail in Watch Walks, in steps and in days. Change the number to your own."
+    check_copy("hub/meta", desc, strict, problems)
+    if len(title) > 60 or len(desc) > 155:
+        raise SystemExit(f"steps hub: title {len(title)}, description {len(desc)}")
+    qa = hub_questions(ts)
+    hdr, ftr, css = site_chrome("")
+    extra = ld(crumbs_ld(("Watch Walks", SITE + "/"), ("How many steps is each trail?", url))) + ld(faq_ld(qa))
+    parts = [head("", title, desc, url, HOME_OG, HOME_OG_ALT, "website", extra, css), header_for(hdr, "steps")]
+    parts.append('\n\n<main id="main" tabindex="-1" class="wrap tp" data-arrive data-km="43">\n'
+                 '  <nav class="bc" aria-label="Breadcrumb">\n'
+                 '    <a href="index.html">Home</a> <span aria-hidden="true">/</span> '
+                 '<span aria-current="page">How many steps is each trail?</span>\n'
+                 '  </nav>\n\n'
+                 '  <section class="tp-hero">\n'
+                 '    <h1>How many steps is each trail?</h1>\n'
+                 f'    <p class="lead">{e(intro)}</p>\n')
+    parts.append(install_block("", "steps", "", "The whole Inca Trail is free in the app."))
+    parts.append(
+        '    <div class="arrive">\n'
+        '      <p class="arrive-answer" data-arrive-fallback>The days below are at 5,000 steps a day.</p>\n'
+        '      <div data-arrive-live hidden>\n'
+        '        <label for="steps">How many steps do you walk on an ordinary day?</label>\n'
+        '        <input id="steps" class="arrive-steps" data-arrive-steps type="text" inputmode="numeric" '
+        'autocomplete="off" maxlength="6" value="5,000"><span class="arrive-unit">steps a day</span>\n'
+        '        <p class="arrive-hint">The days below are at <span data-arrive-echo>5,000</span> steps a day.</p>\n'
+        '      </div>\n'
+        '    </div>\n'
+        '  </section>\n\n'
+        '  <section class="tp-qa">\n'
+        f'    <h2>All {n} trails, shortest first</h2>\n'
+        '    <div class="st-wrap">\n'
+        '    <table class="st">\n'
+        '      <caption>Length, steps and days for every Watch Walks trail</caption>\n'
+        '      <thead><tr><th scope="col">Trail</th><th scope="col">Length</th>'
+        '<th scope="col">Steps</th><th scope="col">Days at your pace</th></tr></thead>\n'
+        '      <tbody>\n')
+    for t in sorted(ts, key=lambda t: (t["km"], t["name"])):
+        free = ' <span class="tag free">Free</span>' if t["free"] else ""
+        parts.append(
+            f'        <tr data-km="{t["km"]}"><th scope="row"><a href="trails/{t["slug"]}.html">{e(t["name"])}</a>{free}</th>'
+            f'<td>{t["km"]:,} km</td><td>{t["steps"]:,}</td>'
+            f'<td><span data-arrive-days>{t["days"]:,}</span> days</td></tr>\n')
+    parts.append(
+        '      </tbody>\n'
+        '    </table>\n'
+        '    </div>\n'
+        '    <p class="tp-note">Watch Walks counts each step as 0.72 m, so 5,000 steps is 3.6 km. Steps and days are '
+        'rounded up. There is no pace to keep and no deadline, and the trail waits where you stopped.</p>\n'
+        '  </section>\n\n'
+        '  <section class="tp-qa">\n'
+        '    <h2>Five trails people ask about</h2>\n'
+        '    <dl class="qa">\n')
+    for q, a in qa:
+        parts.append(f'      <dt>{e(q)}</dt>\n      <dd>{e(a)}</dd>\n')
+    parts.append(
+        '    </dl>\n'
+        f'    <p class="sub"><a href="trails.html">See all {n} trails with their maps</a> &middot; '
+        '<a href="trails/inca-trail.html">Walk the Inca Trail from home</a> &middot; '
+        '<a href="index.html">How Watch Walks works</a></p>\n'
+        '  </section>\n\n'
+        '  <section class="tp-cta">\n')
+    parts.append(install_again("", "steps", "Start with the Inca Trail. It is free."))
+    parts.append(
+        '  </section>\n'
+        '\n</main>\n\n')
+    parts.append(ftr)
+    parts.append(tail(""))
+    return "".join(parts)
+
+
+# ── the trails index ─────────────────────────────────────────────────────────────────────────────
+CARD_RE = re.compile(r'(<article class="tcard" data-trail="([a-z0-9-]+)"[^>]*>)(.*?)<div class="tc-body">.*?</article>',
+                     re.S)
+
+
+def render_index(ts, strict, problems):
+    """trails.html. The route maps and their pin overlays are drawn by _gen_trailmaps.py and are
+    kept exactly as they are: this takes each card's map, and writes the page and the card text
+    around it. Running it twice changes nothing."""
+    e = html.escape
+    n = len(ts)
+    byid = {t["id"]: t for t in ts}
+    old = open(os.path.join(WEB, "trails.html"), encoding="utf-8").read()
+    a = old.index('<section class="tcont">')
+    m = re.search(r'<p class="sat-credit">.*?</p>', old, flags=re.S)
+    grid, credit = old[a:m.start()], m.group(0)
+    seen = []
+
+    def card(mm):
+        t = byid.get(mm.group(2))
+        if not t:
+            raise SystemExit(f"trails.html has a card for {mm.group(2)!r}, which is not a trail")
+        seen.append(t["id"])
+        prof_ = re.search(r'<div class="tc-prof">.*?</span></div>', mm.group(0), flags=re.S)
+        tag = '<span class="tag free">Free</span>' if t["free"] else '<span class="tag">Bought once</span>'
+        return (
+            mm.group(1) + mm.group(3)
+            + f'<div class="tc-body"><div class="tc-head"><h3>{e(t["name"])}</h3>{tag}</div>'
+            + f'<p class="tc-region">{e(t["region"])}</p>'
+            + (f'<p class="tc-blurb">{e(t["blurb"])}</p>' if t["blurb"] else "")
+            + (prof_.group(0) if prof_ else "")
+            + f'<ul class="tc-stats"><li><b>{t["km"]:,}</b> km</li><li><b>{t["n"]}</b> landmarks</li>'
+            + f'<li class="tc-weeks">{e(span(t["days"]))}</li></ul>'
+            + f'<p class="tc-more"><a href="trails/{t["slug"]}.html">{e(h1_for(t))}</a></p>'
+            + '</div></article>')
+
+    grid = CARD_RE.sub(card, grid)
+    if sorted(seen) != sorted(byid):
+        raise SystemExit(f"trails.html cards and the catalogue differ: {sorted(set(byid) ^ set(seen))}")
+
+    url = SITE + "/trails.html"
+    title = f"{n} virtual trails to walk from home | Watch Walks"
+    h1 = f"{n} real trails, walked from home"
+    desc = (f"All {n} Watch Walks trails with their length, landmarks and the days each takes at 5,000 steps "
+            f"a day. The Inca Trail is free. The rest are bought once.")
+    lead = (f"Each map traces the real route, with a pin at every landmark. The time on each card is at 5,000 "
+            f"steps a day. The Inca Trail is free. Each of the other {n - 1} is bought once, with no subscription.")
+    for label, txt in (("index/meta", desc), ("index/lead", lead)):
+        check_copy(label, txt, strict, problems)
+    if len(title) > 60 or len(desc) > 155:
+        raise SystemExit(f"trails.html: title {len(title)}, description {len(desc)}")
+    items = {"@context": "https://schema.org", "@type": "ItemList", "numberOfItems": n,
+             "itemListElement": [{"@type": "ListItem", "position": i, "name": byid[tid]["name"],
+                                  "url": f"{SITE}/trails/{byid[tid]['slug']}.html"}
+                                 for i, tid in enumerate(seen, 1)]}
+    hdr, ftr, css = site_chrome("")
+    extra = ld(crumbs_ld(("Watch Walks", SITE + "/"), ("Trails", url))) + ld(items)
+    parts = [head("", title, desc, url, HOME_OG, HOME_OG_ALT, "website", extra, css), header_for(hdr, "trails")]
+    parts.append('\n\n<main id="main" tabindex="-1" class="wrap">\n\n'
+                 '  <section class="tp-hero tp-index">\n'
+                 f'    <h1>{e(h1)}</h1>\n'
+                 f'    <p class="lead">{e(lead)}</p>\n')
+    parts.append(install_block("", "trails", "", "The whole Inca Trail is free in the app."))
+    parts.append('    <p class="sub"><a href="how-many-steps.html">How many steps is each trail?</a></p>\n'
+                 '  </section>\n\n')
+    parts.append(grid.rstrip() + "\n  " + credit + "\n\n")
+    parts.append('  <section class="tp-cta">\n')
+    parts.append(install_again("", "trails", "Start with the Inca Trail. It is free."))
+    parts.append('  </section>\n\n</main>\n\n')
+    parts.append(ftr)
+    parts.append(tail("", arrive=False))
     return "".join(parts)
 
 
 # ── the shared stylesheet for these pages ────────────────────────────────────────────────────────
-PAGE_CSS = """/* Per-trail page styles. Generated pages only — styles.css is untouched, so its cache buster
-   (v=20260717) stays valid for every existing page.
+PAGE_CSS = """/* Styles for the trail pages, the trails index and the steps hub. Written by
+   _gen_trailpages.py: change it there. styles.css is not touched.
 
-   ⚠️ EVERY COLOUR HERE IS A styles.css TOKEN. Hardcoding one broke a page on 2026-09-01; the dark
-   theme is entirely token-driven, so a literal colour is a page that is unreadable at night.
-   The single exception is --tc, the trail's own identity colour, set inline on <main> from the app's
-   TrailArt map — and it is used only as a spine and a tint, never as text, so it cannot fail contrast. */
+   Every colour here is a styles.css token, so the dark theme works. The one exception is --tc, the
+   trail's own colour, set inline on <main>. It is used as a rule and a tint and never as text. */
 
 .tp { padding-bottom: 24px; }
 
@@ -651,71 +1101,80 @@ PAGE_CSS = """/* Per-trail page styles. Generated pages only — styles.css is u
 .bc a:hover { color: var(--text); }
 .bc span[aria-hidden] { padding: 0 4px; }
 
-.tp-hero { border-top: none; padding: 22px 0 30px; }
+.tp-hero { border-top: none; padding: 22px 0 34px; }
 .tp-hero h1 {
   font-size: clamp(30px, 4.6vw, 46px); font-weight: 800; letter-spacing: -0.02em;
   line-height: 1.08; margin-top: 10px;
 }
-.tp-hero h1 .tag { vertical-align: middle; margin-left: 8px; }
-.tp-blurb { font-size: 19px; color: var(--text); margin-top: 14px; max-width: 40em; }
-.tp-hero .lead { max-width: 42em; margin-top: 14px; }
-
-.tp-stats {
-  list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 0;
-}
-.tp-stats li {
-  flex: 1 1 150px; padding: 14px 16px; border-radius: var(--r-card);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--tc, var(--accent)) 10%, var(--bg2)), var(--bg2) 70%);
-  border: 1px solid color-mix(in srgb, var(--tc, var(--accent)) 30%, var(--line));
-  border-left: 4px solid var(--tc, var(--accent));   /* the trail's own spine, as in the app */
-}
-.tp-stats b { display: block; font-family: var(--font-display); font-size: 24px; line-height: 1.1; }
-.tp-stats span { display: block; margin-top: 4px; font-size: 13px; color: var(--subtle); }
-
+.tp-hero .lead { max-width: 40em; margin-top: 14px; }
+.tp-hero .arrive { max-width: 40em; }
+.tp-index { padding-top: 48px; }
+.tp-blurb { font-size: 18px; color: var(--text); margin-top: 26px; max-width: 40em; }
 .tp-map {
-  display: block; width: 100%; height: auto; margin-top: 26px;
-  border-radius: var(--r-panel); border: 1px solid var(--line); box-shadow: var(--sh-card);
+  display: block; width: 100%; max-width: 680px; height: auto; margin-top: 22px;
+  border-radius: var(--r-panel); border: 1px solid var(--line);
+  border-left: 4px solid var(--tc, var(--accent));
 }
 
-.tp-lms { border-top: 1px solid var(--line); padding: 44px 0 10px; }
-.tp-lms h2, .tp-cta h2, .tp-rel h2 { font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.01em; }
-.tp-lms .sub, .tp-cta .sub, .tp-rel .sub { color: var(--subtle); font-size: 15px; margin-top: 8px; }
+.tp-qa, .tp-lms, .tp-cta, .tp-rel { border-top: 1px solid var(--line); padding: 44px 0 34px; }
+.tp-qa h2, .tp-lms h2, .tp-rel h2 { font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.01em; margin-top: 0; }
+.tp-qa .sub, .tp-lms .sub, .tp-rel .sub, .tp-hero .sub {
+  color: var(--subtle); font-size: 15px; margin: 14px 0 0; max-width: 44em;
+}
+.tp .sub a, .tp-note a, .tp-hero .sub a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+.qa { margin: 22px 0 0; max-width: 44em; }
+.qa dt { font-family: var(--font-display); font-weight: 600; font-size: 19px; margin-top: 18px; }
+.qa dd { margin: 4px 0 0; font-size: 17px; line-height: 1.55; color: var(--text); }
+.tp-note { margin-top: 20px; font-size: 15px; line-height: 1.55; color: var(--subtle); max-width: 44em; }
+.tp-shot { margin: 26px 0 0; max-width: 420px; }
+.tp-shot img { display: block; width: 100%; height: auto; border-radius: var(--r-card); border: 1px solid var(--line); }
 
-.lm-list { list-style: none; margin: 30px 0 0; display: grid; gap: 26px; }
-/* The site header is sticky, so a link to #roncesvalles lands with the landmark's own heading tucked
-   underneath it. Measured against the real header height, not guessed. */
+.lm-list { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 26px; }
+/* The site header is sticky, so a link to #roncesvalles must not land under it. */
 .lm, .tp-lms h2 { scroll-margin-top: 84px; }
 .lm {
   display: grid; grid-template-columns: 300px 1fr; gap: 22px; align-items: start;
   padding-bottom: 26px; border-bottom: 1px solid var(--line);
 }
 .lm:last-child { border-bottom: none; }
+.lm > .lm-body:first-child { grid-column: 1 / -1; }
 .lm-shot { margin: 0; }
-/* ⛔ The photograph is served exactly as licensed: nothing is drawn over it, and the credit below is
-   part of the licence, not decoration. object-fit crops the frame, it does not alter the file. */
+/* The photograph keeps its own shape. It is never cropped to a fixed box. */
 .lm-shot img {
-  /* Natural aspect ratio, never a fixed height with object-fit: cover. A crop is a display decision
-     we do not get to make on somebody else's photograph, and a 300x200 box was cutting the top and
-     bottom off every portrait shot in the library. Ragged column heights are the editorial layout
-     BRAND §3 asks for anyway. */
   display: block; width: 100%; height: auto; max-height: 400px; object-fit: contain;
   border-radius: var(--r-card); border: 1px solid var(--line); background: var(--bg3);
 }
 .lm-shot figcaption { margin-top: 7px; font-size: 12px; line-height: 1.45; color: var(--subtle); }
-.lm-meta {
-  font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
-  color: var(--accent);
+.lm-more summary {
+  cursor: pointer; min-height: 44px; display: flex; align-items: center;
+  font-size: 14px; font-weight: 700; color: var(--text); text-decoration: underline; text-underline-offset: 2px;
 }
+.lm-more[open] summary { margin-bottom: 8px; }
+.lm-meta { font-size: 13px; font-weight: 700; color: var(--subtle); }
+.lm-meta [data-arrive-day] { color: var(--text); }
 .lm-body h3 { font-size: 21px; margin-top: 5px; }
 .lm-story { margin-top: 9px; font-size: 16px; line-height: 1.65; color: var(--text); max-width: 44em; }
 
-.tp-cta { border-top: 1px solid var(--line); padding: 44px 0; }
-.tp-cta p { max-width: 44em; margin-top: 12px; font-size: 17px; line-height: 1.6; }
-.tp-rel { border-top: 1px solid var(--line); padding: 40px 0 10px; }
-.rel-list { list-style: none; margin: 22px 0 0; display: grid; gap: 8px; grid-template-columns: repeat(2, 1fr); }
+.tp-cta .install { margin-top: 0; }
+.rel-list { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); }
 .rel-list li { padding: 11px 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--bg2); }
 .rel-list a { font-weight: 700; }
 .rel-list span { display: block; font-size: 13px; color: var(--subtle); margin-top: 2px; }
+
+/* the steps hub table */
+.st-wrap { overflow-x: auto; margin-top: 22px; }
+.st { width: 100%; max-width: 760px; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
+.st caption { text-align: left; font-size: 14px; color: var(--subtle); padding-bottom: 10px; }
+.st th, .st td { padding: 11px 12px 11px 0; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.st th:first-child { text-align: left; white-space: normal; font-weight: 600; }
+.st thead th { font-size: 13px; font-weight: 700; color: var(--subtle); border-bottom: 1px solid var(--line-strong); }
+.st tbody th a { text-decoration: underline; text-underline-offset: 2px; }
+.st .tag { margin-left: 6px; }
+
+/* the trails index */
+.tc-head .tag:not(.free) { background: var(--bg3); color: var(--subtle); }
+.tc-more { margin: 10px 0 0; font-size: 14px; font-weight: 700; }
+.tc-more a { text-decoration: underline; text-underline-offset: 2px; }
 
 @media (max-width: 860px) {
   .lm { grid-template-columns: 1fr; gap: 14px; }
@@ -725,7 +1184,51 @@ PAGE_CSS = """/* Per-trail page styles. Generated pages only — styles.css is u
 """
 
 
-# ── sitemap / robots / trails.html links ─────────────────────────────────────────────────────────
+# ── sitemap / robots ─────────────────────────────────────────────────────────────────────────────
+# The pages section B5 names for the sitemap, in its order.
+SITEMAP_CORE = [("", "1.0"), ("trails.html", "0.9"), ("how-many-steps.html", "0.8"),
+                ("virtual-walking-challenges.html", "0.8"), ("get.html", "0.8"), ("faq.html", "0.6"),
+                ("compatibility.html", "0.6"), ("setup-apple.html", "0.5"), ("setup-garmin.html", "0.5"),
+                ("setup-wearos.html", "0.5")]
+# B5 leaves links.html out, and it is off limits this cycle.
+SITEMAP_NEVER = {"links.html"}
+
+
+def is_noindex(path):
+    """True for a page a search engine should not list: one marked noindex, one that refreshes to
+    another page, or one whose canonical link names a different page (the old join pages)."""
+    txt = open(path, encoding="utf-8").read()
+    if re.search(r'<meta\s+name="robots"\s+content="[^"]*noindex', txt, flags=re.I):
+        return True
+    if re.search(r'<meta\s+http-equiv="refresh"', txt, flags=re.I):
+        return True
+    canon = re.search(r'<link rel="canonical" href="([^"]+)"', txt)
+    name = os.path.relpath(path, WEB).replace(os.sep, "/")
+    own = {SITE + "/" + name} | ({SITE + "/"} if name == "index.html" else set())
+    return bool(canon and canon.group(1) not in own)
+
+
+def sitemap_pages(ts):
+    """Every page a search engine may index, and no page marked noindex. The B5 list comes first.
+    Any other top level page that is indexable (the legal and contact pages) follows at 0.3."""
+    pages = []
+    for f, pri in SITEMAP_CORE:
+        p = os.path.join(WEB, f or "index.html")
+        if not os.path.exists(p):
+            raise SystemExit(f"sitemap: {f or 'index.html'} does not exist")
+        if is_noindex(p):
+            raise SystemExit(f"sitemap: {f} is marked noindex")
+        pages.append((f"{SITE}/{f}", pri))
+    core = {f or "index.html" for f, _ in SITEMAP_CORE}
+    for t in ts:
+        pages.append((f"{SITE}/trails/{t['slug']}.html", "0.9"))
+    for f in sorted(os.listdir(WEB)):
+        if (f.endswith(".html") and f not in core and f not in SITEMAP_NEVER
+                and not f.startswith("_") and not is_noindex(os.path.join(WEB, f))):
+            pages.append((f"{SITE}/{f}", "0.3"))
+    return pages
+
+
 def write_sitemap(pages, dry):
     body = ['<?xml version="1.0" encoding="UTF-8"?>',
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
@@ -739,13 +1242,13 @@ def write_sitemap(pages, dry):
 
 
 def fix_robots(dry):
-    """Extend, never replace — the existing file carries a Disallow whose comment explains a real
-    incident (a debug-signed APK that was served publicly). Only ensure the Sitemap line is right."""
+    """Extend, never replace: the file carries a Disallow whose comment explains a real incident.
+    Only make sure the Sitemap line is there."""
     p = os.path.join(WEB, "robots.txt")
     txt = open(p, encoding="utf-8").read()
     want = f"Sitemap: {SITE}/sitemap.xml"
     if want in txt:
-        print("robots.txt: already points at the sitemap — left alone")
+        print("robots.txt: already names the sitemap, left alone")
         return
     txt = txt.rstrip() + "\n" + want + "\n"
     if not dry:
@@ -753,152 +1256,66 @@ def fix_robots(dry):
     print("robots.txt: sitemap line added")
 
 
-def link_trails_page(bysl, dry):
-    """Put a link to each new page inside its card on trails.html. Idempotent: any previous tc-more is
-    stripped first, so running this twice does not stack two links."""
-    p = os.path.join(WEB, "trails.html")
-    txt = open(p, encoding="utf-8").read()
-    txt = re.sub(r'<p class="tc-more"[^>]*>.*?</p>', "", txt, flags=re.S)
+# The only top level pages this generator may write. Every other page belongs to package 1 or is
+# off limits, and write_page() refuses it.
+OWNED_TOP_LEVEL = {"trails.html", "how-many-steps.html", "sitemap.xml", "trailpage.css"}
 
-    added = [0]
 
-    def fix(m):
-        tid = m.group(1)
-        block = m.group(0)
-        s = bysl.get(tid)
-        if not s:
-            return block
-        # No colour, no new class in styles.css — the anchor inherits the site's accent link colour,
-        # so this cannot go stale against the v=20260717 cache buster.
-        link = (f'<p class="tc-more" style="margin-top:12px;font-size:14px;font-weight:700">'
-                f'<a href="trails/{s}.html">Read the {html.escape(m.group(2))} guide</a></p>')
-        i = block.rfind("</div></article>")
-        if i < 0:
-            return block
-        added[0] += 1
-        return block[:i] + link + block[i:]
-
-    # Each card is <article class="tcard" data-trail="ID" ...> ... <h3>NAME</h3> ... </article>
-    def repl(m):
-        return fix(m)
-
-    pat = re.compile(r'<article class="tcard" data-trail="([a-z0-9-]+)".*?<h3>([^<]+)</h3>.*?</article>',
-                     re.S)
-    txt = pat.sub(repl, txt)
-    print(f"trails.html: {added[0]} cards linked to their trail page")
+def write_page(path, text, dry):
+    rel = os.path.relpath(path, WEB).replace(os.sep, "/")
+    if not (rel in OWNED_TOP_LEVEL or re.fullmatch(r"trails/[a-z0-9-]+\.html", rel)):
+        raise SystemExit(f"refusing to write {rel}: this generator does not own it")
     if not dry:
-        open(p, "w", encoding="utf-8").write(txt)
-    return added[0]
+        open(path, "w", encoding="utf-8").write(text)
 
 
-def add_missing_canonicals(dry):
-    """8 existing pages ship with no canonical at all. Found while building the sitemap; a page with no
-    canonical is a page that can be indexed under any query string as a duplicate of itself."""
-    fixed = []
+def report_missing_canonicals():
+    """Pages with no canonical link are REPORTED and never edited. This used to write the tag into
+    any page that lacked one, which reached into pages another package owns."""
+    missing = []
     for f in sorted(os.listdir(WEB)):
-        if not f.endswith(".html") or f in NOINDEX:
-            continue
-        p = os.path.join(WEB, f)
-        txt = open(p, encoding="utf-8").read()
-        if 'rel="canonical"' in txt:
-            continue
-        m = re.search(r'^<meta name="description"[^>]*>$', txt, flags=re.M)
-        if not m:
-            print(f"  ! {f}: no <meta name=description> to anchor a canonical to — skipped")
-            continue
-        loc = SITE + "/" + ("" if f == "index.html" else f)
-        ins = m.group(0) + f'\n<link rel="canonical" href="{loc}">'
-        txt = txt[:m.start()] + ins + txt[m.end():]
-        if not dry:
-            open(p, "w", encoding="utf-8").write(txt)
-        fixed.append(f)
-    print(f"canonicals added to {len(fixed)} existing pages: {', '.join(fixed) or 'none'}")
-    return fixed
+        if f.endswith(".html") and 'rel="canonical"' not in open(os.path.join(WEB, f), encoding="utf-8").read():
+            missing.append(f)
+    print(f"pages with no canonical link (reported, not edited): {', '.join(missing) or 'none'}")
+    return missing
 
 
 # ── build ────────────────────────────────────────────────────────────────────────────────────────
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry", action="store_true", help="write nothing")
-    ap.add_argument("--no-photos", action="store_true", help="skip the photo copy (~280 MB)")
+    ap.add_argument("--no-photos", action="store_true", help="write no image files")
     ap.add_argument("--strict", action="store_true", help="abort on any slopcheck hard fail")
     ap.add_argument("--only", default="", help="build one trail id, for a quick look")
     a = ap.parse_args()
 
-    keys, bl = tile_keys(), blurbs()
-    ts = trails()
-    seen = {}
-    for t in ts:
-        t["slug"] = slugify(t["name"])
-        t["blurb"] = scrub(bl.get(t["id"], ""))
-        if t["slug"] in seen:
-            raise SystemExit(f"slug collision: {t['slug']} ({t['id']} and {seen[t['slug']]})")
-        seen[t["slug"]] = t["id"]
-
-    bysl = {t["id"]: t["slug"] for t in ts}
-    problems, copied, skipped_uncredited = [], 0, 0
+    ts = catalogue()
+    problems, made = [], 0
     if not a.dry:
         os.makedirs(OUTDIR, exist_ok=True)
-        open(os.path.join(WEB, "trailpage.css"), "w", encoding="utf-8").write(PAGE_CSS)
+        write_page(os.path.join(WEB, "trailpage.css"), PAGE_CSS, a.dry)
 
-    built = []
+    for t in ts:
+        made += prepare_images(t, a.dry, a.no_photos)
     for t in ts:
         if a.only and t["id"] != a.only:
             continue
-        ms = milestones(t["id"], keys.get(t["id"], ""))
-        # resolve photo files: copy byte-for-byte, read real dimensions
-        for m in ms:
-            if not m["photo"]:
-                continue
-            pack = keys[t["id"]]
-            m["photo"]["pack"] = pack
-            dest = os.path.join(PHOTODIR, pack, m["photo"]["file"])
-            if a.no_photos:
-                m["photo"]["w"] = m["photo"]["h"] = None
-                continue
-            if not a.dry:
-                os.makedirs(os.path.dirname(dest), exist_ok=True)
-                if not (os.path.exists(dest)
-                        and os.path.getsize(dest) == os.path.getsize(m["photo"]["src"])):
-                    shutil.copy2(m["photo"]["src"], dest)   # unmodified. see the licence note.
-                    copied += 1
-            sz = image_size(m["photo"]["src"])
-            m["photo"]["w"], m["photo"]["h"] = (sz or (None, None))
-
-        dur = prof.duration(t["km"])
-        rel = [r for r in ts if r["continent"] == t["continent"] and r["id"] != t["id"]][:6]
-        page = render(t, ms, rel, dur, a.strict, problems)
-        if not a.dry:
-            open(os.path.join(OUTDIR, t["slug"] + ".html"), "w", encoding="utf-8").write(page)
-        withphoto = sum(1 for m in ms if m["photo"])
-        withstory = sum(1 for m in ms if m["story"])
-        built.append(t)
-        print(f"  {t['slug']:32s} {len(ms):3d} landmarks  {withphoto:3d} photos  "
-              f"{withstory:3d} stories  {t['km']:>5,} km  {dur}")
-
-    print(f"\n{len(built)} trail pages, {copied} photographs copied unmodified")
-    if skipped_uncredited:
-        print(f"{skipped_uncredited} photographs skipped for having no credit")
-
+        page = render_trail(t, ts, a.strict, problems)
+        k = inline_photo_count(t, len(page.encode("utf-8")))
+        photos = sum(1 for m in t["ms"] if m["photo"])
+        if k < photos:
+            page = render_trail(t, ts, False, [], inline=k)
+        write_page(os.path.join(OUTDIR, t["slug"] + ".html"), page, a.dry)
+        print(f"  {t['slug']:32s} {t['km']:>5,} km  {t['steps']:>9,} steps  {t['days']:>5,} days  "
+              f"{t['n']:3d} landmarks  {photos:3d} photos ({min(k, photos)} inline)")
+    print(f"\n{len(ts)} trails, {made} WebP photographs written")
     if a.only:
         return
 
-    add_missing_canonicals(a.dry)
-    link_trails_page(bysl, a.dry)
-
-    pages = [(SITE + "/", "1.0")]
-    for f in sorted(os.listdir(WEB)):
-        if not f.endswith(".html") or f in NOINDEX or f == "index.html":
-            continue
-        pri = "0.8" if f in ("trails.html", "join-apple.html", "join-garmin.html",
-                             "join-wearos.html") else \
-              "0.7" if f in ("compatibility.html", "faq.html") else \
-              "0.6" if f in ("contact.html", "links.html") else \
-              "0.5" if f.startswith("setup-") else "0.3"
-        pages.append((f"{SITE}/{f}", pri))
-    for t in ts:
-        pages.append((f"{SITE}/trails/{t['slug']}.html", "0.9"))
-    write_sitemap(pages, a.dry)
+    write_page(os.path.join(WEB, "how-many-steps.html"), render_hub(ts, a.strict, problems), a.dry)
+    write_page(os.path.join(WEB, "trails.html"), render_index(ts, a.strict, problems), a.dry)
+    report_missing_canonicals()
+    write_sitemap(sitemap_pages(ts), a.dry)
     fix_robots(a.dry)
 
     if problems:
