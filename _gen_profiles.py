@@ -2,6 +2,11 @@
 """Draw the real elevation profile into every trail card, build the free-trail hero, and put the Inca
 profile on the homepage. Rewrites trails.html + index.html in place. Run again after any elevation rebuild.
 
+ORDER (2026-12): trails.html is finished by _gen_trailpages.py, which writes the page head, the hero, each
+card's text and the install block. This script runs BEFORE it. Run on its own it would leave the page half
+old, so its last act is rebuild_trail_pages(), which runs _gen_trailpages.py and stops with an error if
+that step fails. Do not remove that call. The same guard closes _gen_trailmaps.py.
+
 WHY A GENERATOR: there are 36 cards. A human editing 36 cards by hand is a human introducing a typo into
 one of them, and a typo here is a wrong NUMBER, which is the one thing this site cannot afford.
 
@@ -176,8 +181,12 @@ def stats_row(km, marks, d):
     # Even a trustworthy DEM ascent lands within roughly +/-15% of a guidebook, so it is never bare.
     if d["trust"]:
         li.append(f'<li><b>~{n(st["ascentM"])}</b> m climb</li>')
-    # Computed, never typed: at 5,000 steps a day, which the legend above the cards says in plain words.
-    li.append(f'<li class="tc-weeks">{duration(km)}</li>')
+    # Computed, never typed, and by the ONE day rule the site prints everywhere (whole days rounded up,
+    # then the words arrive.js uses). duration() rounds to weeks and gave "about 2 weeks" for a walk the
+    # trail page calls 12 days, so it is no longer used on a card. Imported here, not at the top:
+    # _gen_trailpages imports this module.
+    import _gen_trailpages as tp
+    li.append(f'<li class="tc-weeks">{tp.span(tp.days(km))}</li>')
     return '<ul class="tc-stats">' + "".join(li) + "</ul>"
 
 
@@ -362,6 +371,16 @@ def rewrite_trails(data):
         print(f"  !! LENGTH DRIFT — {w}")
 
 
+def rebuild_trail_pages(run=None):
+    """The order guard. Anything that rewrites trails.html calls this last, so the page never stays in
+    the state an older generator leaves it in. Raises if the trail pages step fails."""
+    import subprocess, sys
+    cmd = [sys.executable, os.path.join(WEB, "_gen_trailpages.py")]
+    print("order guard: running _gen_trailpages.py so trails.html is finished")
+    (run or subprocess.run)(cmd, cwd=WEB, check=True)
+    return cmd
+
+
 def rewrite_index(data):
     p = os.path.join(WEB, "index.html")
     h = open(p, encoding="utf-8").read()
@@ -380,3 +399,4 @@ if __name__ == "__main__":
           f"{len(data) - t} do not (their ascent is NOT printed)")
     rewrite_trails(data)
     rewrite_index(data)
+    rebuild_trail_pages()

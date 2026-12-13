@@ -12,6 +12,10 @@
 #
 # Only run this if you actually intend to regenerate the trail CARDS, and diff the result before
 # you commit it.
+#
+# ORDER (2026-12): trails.html is finished by _gen_trailpages.py (page head, hero, card text, install
+# block). This script runs BEFORE it, so its last act is rebuild_trail_pages(), which runs
+# _gen_trailpages.py and stops with an error if that step fails. Do not remove that call.
 # =============================================================================================
 # Generate the "See the trails" showcase page: one card per trail with an inline SVG route map
 # (route in the trail's identity colour + milestone pins coloured by type), key stats, grouped by
@@ -325,3 +329,5 @@ if __name__ == "__main__":
     body, total = main()
     open(OUT, "w", encoding="utf-8").write(HEAD + body + FOOT)
     print(f"generated {total} trail cards -> {OUT}")
+    from _gen_profiles import rebuild_trail_pages
+    rebuild_trail_pages()

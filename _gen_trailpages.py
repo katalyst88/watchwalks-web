@@ -71,7 +71,7 @@ PAGE_CSS_V = "v=20261213"     # trailpage.css only. Change it when PAGE_CSS chan
 
 sys.path.insert(0, WEB)
 sys.path.insert(0, MARKETING)
-import _gen_profiles as prof            # the ONE pace + the ONE duration() the cards use
+import _gen_profiles as prof            # the ONE pace. The cards print days by span(days(km)) below
 from _trail_colors import C1 as TRAIL_COLOR
 import slopcheck                        # the house copy checker
 
@@ -721,12 +721,55 @@ def head(P, title, desc, canon, og_image, og_alt, og_type, extra_head, css):
 """
 
 
+# Photo credits. The manifest text comes from the image's page and sometimes carries things a
+# reader of a trail page has no use for: the photographer's email address, the camera and lens, the
+# map position. Those are cut. The author's name and the licence always stay.
+CAMERA_MAKERS = "Canon|Nikon|Sony|Olympus|Fujifilm|Fuji|Pentax|Leica|Panasonic|Lumix|Samsung|Kodak"
+CREDIT_CUTS = [
+    r"\S+@\S+\.\w+",                                       # an address written plainly
+    r"\S+\s*[\[(]\s*at\s*[\])]\s*\S+\.\w+",                # an address written as name [at] host
+    r"\bTaken with\b.*$",                                  # "Taken with Canon PowerShot G9 X"
+    r"\b(?:" + CAMERA_MAKERS + r")\b.*$",                  # camera and lens after the name
+    r"\bCamera location.*$",                               # the map position block
+    r"^photo:\s*",
+]
+# A licence whose terms ask for a link to its text when no other licence notice is given.
+LICENCE_LINK = {
+    "FAL": "https://artlibre.org/licence/lal/en/",
+    "GFDL 1.2": "https://www.gnu.org/licenses/old-licenses/fdl-1.2.html",
+    "GFDL 1.3": "https://www.gnu.org/licenses/fdl-1.3.html",
+    "GFDL": "https://www.gnu.org/licenses/fdl-1.3.html",
+}
+
+
+def clean_credit(credit):
+    """(author and source, licence) with the address and camera details removed from the author."""
+    head, sep, licence = credit.rpartition(", ")
+    if not sep:
+        raise SystemExit(f"photo credit with no licence: {credit!r}")
+    author, dot, source = head.partition(" · ")
+    for pat in CREDIT_CUTS:
+        author = re.sub(pat, "", author, flags=re.I).strip()
+    author = re.sub(r"\s{2,}", " ", author).rstrip(" ,;:+")
+    if not author:
+        raise SystemExit(f"photo credit left with no author: {credit!r}")
+    return author + dot + source, licence.strip()
+
+
+def credit_html(credit):
+    e = html.escape
+    head, licence = clean_credit(credit)
+    url = LICENCE_LINK.get(licence)
+    lic = f'<a href="{url}" rel="license">{e(licence)}</a>' if url else e(licence)
+    return f"{e(head)}, {lic}"
+
+
 def tail(P, arrive=True):
-    """store.js is loaded without defer, at the end of the body, as on the pages package 1 built."""
+    """store.js is loaded without defer and is the last script in the body, as INSTALL_BLOCK.md asks."""
     return ("\n\n"
             f'<script src="{P}openin.js"></script>\n'
-            f'<script src="{P}store.js"></script>\n'
             + (f'<script src="{P}arrive.js"></script>\n' if arrive else "")
+            + f'<script src="{P}store.js"></script>\n'
             + "</body>\n</html>\n")
 
 
@@ -878,7 +921,7 @@ def render_trail(t, ts, strict, problems, inline=None):
                 f'          <img src="../img/landmarks/{p["pack"]}/{p["webp"]}" width="{p["w"]}" height="{p["h"]}" loading="lazy"\n'
                 f'               decoding="async" alt="{e(m["name"])} on {e(t["the"])}">\n'
                 # The credit sits with the image. A credits page alone does not meet the licence.
-                f'          <figcaption>Photo: {e(p["credit"])}</figcaption>\n'
+                f'          <figcaption>Photo: {credit_html(p["credit"])}</figcaption>\n'
                 '        </figure>\n')
             if inline is None or shown < inline:
                 parts.append('        ' + fig)
@@ -1187,10 +1230,6 @@ SITEMAP_CORE = [("", "1.0"), ("trails.html", "0.9"), ("how-many-steps.html", "0.
                 ("virtual-walking-challenges.html", "0.8"), ("get.html", "0.8"), ("faq.html", "0.6"),
                 ("compatibility.html", "0.6"), ("setup-apple.html", "0.5"), ("setup-garmin.html", "0.5"),
                 ("setup-wearos.html", "0.5")]
-# B5 leaves links.html out, and it is off limits this cycle.
-SITEMAP_NEVER = {"links.html"}
-
-
 def is_noindex(path):
     """True for a page a search engine should not list: one marked noindex, one that refreshes to
     another page, or one whose canonical link names a different page (the old join pages)."""
@@ -1206,8 +1245,8 @@ def is_noindex(path):
 
 
 def sitemap_pages(ts):
-    """Every page a search engine may index, and no page marked noindex. The B5 list comes first.
-    Any other top level page that is indexable (the legal and contact pages) follows at 0.3."""
+    """Exactly the list section B5 names and the trail pages: 51 addresses. Nothing else gets in.
+    A new page is added to SITEMAP_CORE by hand, so a page nobody chose to list never appears."""
     pages = []
     for f, pri in SITEMAP_CORE:
         p = os.path.join(WEB, f or "index.html")
@@ -1216,13 +1255,8 @@ def sitemap_pages(ts):
         if is_noindex(p):
             raise SystemExit(f"sitemap: {f} is marked noindex")
         pages.append((f"{SITE}/{f}", pri))
-    core = {f or "index.html" for f, _ in SITEMAP_CORE}
     for t in ts:
         pages.append((f"{SITE}/trails/{t['slug']}.html", "0.9"))
-    for f in sorted(os.listdir(WEB)):
-        if (f.endswith(".html") and f not in core and f not in SITEMAP_NEVER
-                and not f.startswith("_") and not is_noindex(os.path.join(WEB, f))):
-            pages.append((f"{SITE}/{f}", "0.3"))
     return pages
 
 

@@ -303,6 +303,10 @@ def check_install(rel, page, tag, P):
     # the scripts: at the end of the body, store.js with no defer, nothing from another host
     end = page[page.index("</footer>"):]
     assert f'<script src="{P}store.js"></script>' in end, rel
+    scripts = re.findall(r'<script[^>]*\bsrc="([^"]+)"', end)
+    assert scripts[-1] == f"{P}store.js", (rel, scripts)                 # store.js is the last script
+    if f"{P}arrive.js" in scripts:
+        assert scripts.index(f"{P}arrive.js") < scripts.index(f"{P}store.js"), rel
     for src in re.findall(r'<script[^>]*\bsrc="([^"]+)"', page):
         assert not re.match(r"(https?:)?//", src), (rel, src)
     # the first screen: the badges come before the map, the questions and the list
@@ -494,20 +498,19 @@ def indexable(rel):
     return not canon or canon.group(1) == own
 
 
-def test_sitemap_lists_every_indexable_page_and_nothing_else(cat):
+B5_SITEMAP = ["", "trails.html", "how-many-steps.html", "virtual-walking-challenges.html", "get.html", "faq.html",
+              "compatibility.html", "setup-apple.html", "setup-garmin.html", "setup-wearos.html"]
+
+
+def test_sitemap_is_the_b5_list_and_the_trail_pages_and_nothing_else(cat):
     locs = re.findall(r"<loc>(.*?)</loc>", read("sitemap.xml"))
-    assert len(locs) == len(set(locs))
-    top = [f for f in os.listdir(WEB) if f.endswith(".html") and not f.startswith("_") and f != "links.html"]
-    want = {SITE + "/" + ("" if f == "index.html" else f) for f in top if indexable(f)}
-    want |= {f"{SITE}/trails/{t['slug']}.html" for t in cat.values()}
-    assert set(locs) == want
-    # the pages section B5 names
-    for f in ("", "trails.html", "how-many-steps.html", "virtual-walking-challenges.html", "get.html", "faq.html",
-              "compatibility.html", "setup-apple.html", "setup-garmin.html", "setup-wearos.html"):
-        assert f"{SITE}/{f}" in locs, f
-    assert sum("/trails/" in u for u in locs) == 41
-    # and the ones it rules out
-    for f in ("join-apple.html", "join-garmin.html", "join-wearos.html", "coming-soon.html", "thanks.html",
+    want = [f"{SITE}/{f}" for f in B5_SITEMAP] + [f"{SITE}/trails/{t['slug']}.html" for t in cat.values()]
+    assert len(locs) == 51 and len(set(locs)) == 51
+    assert locs == want
+    assert [f for f, _ in g.SITEMAP_CORE] == B5_SITEMAP
+    # the pages the review ruled out, and the ones that were never meant to be listed
+    for f in ("privacy.html", "terms.html", "contact.html", "delete-account.html", "attribution.html",
+              "join-apple.html", "join-garmin.html", "join-wearos.html", "coming-soon.html", "thanks.html",
               "_og.html", "links.html"):
         assert f"{SITE}/{f}" not in locs, f
     for u in locs:
@@ -515,6 +518,83 @@ def test_sitemap_lists_every_indexable_page_and_nothing_else(cat):
         assert os.path.isfile(os.path.join(WEB, rel)) and indexable(rel), u
     robots = read("robots.txt")
     assert "Allow: /" in robots and f"Sitemap: {SITE}/sitemap.xml" in robots
+    assert "Disallow: /download/" in robots and "Deleted 2026-07-17" in robots
+    assert "_og.html" not in robots and not os.path.exists(os.path.join(WEB, "_og.html"))
+
+
+def test_a_new_page_cannot_enter_the_sitemap_by_itself(cat, tmp_path, monkeypatch):
+    """Plant an indexable page nobody listed, in a copy of the site, and build the list there."""
+    for f in B5_SITEMAP:
+        name = f or "index.html"
+        (tmp_path / name).write_text(read(name), encoding="utf-8")
+    (tmp_path / "brand-new-page.html").write_text(
+        f'<!doctype html><title>x</title><link rel="canonical" href="{SITE}/brand-new-page.html">', encoding="utf-8")
+    monkeypatch.setattr(g, "WEB", str(tmp_path))
+    pages = g.sitemap_pages(list(cat.values()))
+    assert len(pages) == 51
+    assert not any("brand-new-page" in loc for loc, _ in pages)
+    # the generator has no code path that reads the folder to build the list
+    src = read("_gen_trailpages.py")
+    body = src[src.index("def sitemap_pages"):src.index("def write_sitemap")]
+    assert "listdir" not in body and "glob" not in body and "SITEMAP_NEVER" not in src
+
+
+# ── photo credits ────────────────────────────────────────────────────────────────────────────────
+def test_photo_credits_carry_no_address_and_no_camera(cat):
+    assert g.clean_credit("fir0002 flagstaffotos [at] gmail.com Canon 20D + Canon 17-40mm f/4 L · Wikimedia Commons, GFDL 1.2") \
+        == ("fir0002 · Wikimedia Commons", "GFDL 1.2")
+    assert g.clean_credit("A Person someone@example.org · Wikipedia, CC BY 2.0") == ("A Person · Wikipedia", "CC BY 2.0")
+    assert g.clean_credit("Phil Whitehouse from London, United Kingdom · Wikimedia Commons, CC BY 2.0") \
+        == ("Phil Whitehouse from London, United Kingdom · Wikimedia Commons", "CC BY 2.0")
+    with pytest.raises(SystemExit):
+        g.clean_credit("someone@example.org · Wikimedia Commons, CC BY 2.0")
+    bad = re.compile(r"@|\[at\]|gmail|\b(?:" + g.CAMERA_MAKERS + r")\b|\d ?mm\b|f/\d|Camera location|Taken with", re.I)
+    n = linked = 0
+    for t in cat.values():
+        page = read(f"trails/{t['slug']}.html")
+        want = [m["photo"]["credit"] for m in t["ms"] if m["photo"]]
+        caps = re.findall(r"<figcaption>Photo: (.*?)</figcaption>", page)
+        assert len(caps) == len(want), t["slug"]
+        for cap, credit in zip(caps, want):
+            n += 1
+            text = html.unescape(re.sub(r"<[^>]+>", "", cap))
+            assert not bad.search(text), (t["slug"], text)
+            head, licence = g.clean_credit(credit)
+            assert text == f"{head}, {licence}", t["slug"]          # the author and the licence both survive
+            if re.match(r"FAL|GFDL", licence):
+                linked += 1
+                assert f'<a href="{g.LICENCE_LINK[licence]}" rel="license">{licence}</a>' in cap, (t["slug"], cap)
+            else:
+                assert "<a " not in cap
+    assert n == 875 and linked == 4
+
+
+# ── the order guard on the two older generators ──────────────────────────────────────────────────
+def test_the_older_generators_finish_with_the_trail_pages_step():
+    import _gen_profiles as prof
+    calls = []
+    cmd = prof.rebuild_trail_pages(run=lambda c, **k: calls.append((c, k)))
+    assert calls and calls[0][0] == cmd and cmd[-1].endswith("_gen_trailpages.py") and calls[0][1]["check"] is True
+    for name in ("_gen_profiles.py", "_gen_trailmaps.py"):
+        src = read(name)
+        main = src[src.rindex('if __name__ == "__main__":'):]
+        assert main.rstrip().endswith("rebuild_trail_pages()"), name          # the last thing it does
+        assert "ORDER (2026-12)" in src[:2500], name                    # and the header says so
+    # a failing trail pages step stops the older generator
+    def boom(c, **k):
+        raise RuntimeError("trail pages step failed")
+    with pytest.raises(RuntimeError):
+        prof.rebuild_trail_pages(run=boom)
+
+
+def test_the_profile_generator_writes_days_not_rounded_weeks(cat):
+    import _gen_profiles as prof
+    d = {"trust": False, "st": {"maxM": 4215}}
+    assert '<li class="tc-weeks">12 days</li>' in prof.stats_row(43, 11, d)
+    for t in cat.values():
+        assert f'<li class="tc-weeks">{g.span(t["days"])}</li>' in prof.stats_row(t["km"], t["n"], d), t["id"]
+    src = read("_gen_profiles.py")
+    assert "duration(km)}</li>" not in src
 
 
 # ── the generator itself ─────────────────────────────────────────────────────────────────────────
@@ -533,7 +613,9 @@ def test_a_second_run_would_change_nothing(cat):
     assert g.render_index(ts, False, []) == read("trails.html")
     assert g.PAGE_CSS == read("trailpage.css")
     body = "\n".join(f"  <url><loc>{loc}</loc><priority>{pri}</priority></url>" for loc, pri in g.sitemap_pages(ts))
-    assert body in read("sitemap.xml")
+    assert read("sitemap.xml") == ('<?xml version="1.0" encoding="UTF-8"?>\n'
+                                   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                   + body + "\n</urlset>\n")
 
 
 def test_the_generator_refuses_pages_it_does_not_own():
