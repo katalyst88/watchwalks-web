@@ -1277,3 +1277,12 @@ section .sub { max-width: 34em; }   /* was 44em, about 85 characters, well past 
 .ww-ios .install-own .badge-android, .ww-android .install-own .badge-ios { display: none; }
 /* The bar at the foot of a phone screen is about 68px tall. The footer keeps clear of it. */
 @media (max-width: 899px) { .has-sticky footer { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); } }
+
+/* ---- Fix wave B, 19 December 2026 ---- */
+/* A long permission name in <code> (android.permission.health.READ_STEPS) made privacy.html wider
+   than a small phone, so the whole page scrolled sideways. */
+.legal code { overflow-wrap: anywhere; }
+/* Links in legal body text were told apart by colour alone. */
+.legal p a:not(.btn), .legal li a:not(.btn), .privacy-band .sub a { text-decoration: underline; text-underline-offset: 3px; }
+/* The home privacy statement is one line and one link. */
+.privacy-band h2 { margin-top: 0; }

@@ -26,6 +26,14 @@
   border-left: 4px solid var(--tc, var(--accent));
 }
 
+/* On a wide screen the route map sits beside the opening text. It used to wait under it, which
+   left the right half of the first screen empty. Without :has() the page is one column, as before. */
+@media (min-width: 1040px) {
+  .tp-hero:has(> .tp-map) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 470px); column-gap: 44px; }
+  .tp-hero:has(> .tp-map) > * { grid-column: 1; }
+  .tp-hero:has(> .tp-map) > .tp-map { grid-column: 2; grid-row: 1 / span 5; align-self: start; margin-top: 12px; }
+}
+
 .tp-qa, .tp-lms, .tp-cta, .tp-rel { border-top: 1px solid var(--line); padding: 44px 0 34px; }
 .tp-qa h2, .tp-lms h2, .tp-rel h2 { font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.01em; margin-top: 0; }
 .tp-qa .sub, .tp-lms .sub, .tp-rel .sub, .tp-hero .sub {
@@ -55,8 +63,21 @@
   border-radius: var(--r-card); border: 1px solid var(--line); background: var(--bg3);
 }
 .lm-shot figcaption { margin-top: 7px; font-size: 12px; line-height: 1.45; color: var(--subtle); }
-.lm-more summary { cursor: pointer; padding: 12px 0; font-size: 14px; font-weight: 700; color: var(--text); }
-.lm-more[open] summary { margin-bottom: 8px; }
+/* A photograph that waits to be asked for. The native triangle read as an unstyled page, so the
+   summary is drawn as the button it is, with a mark that turns when it opens. */
+.lm-more summary {
+  list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 9px;
+  min-height: 44px; padding: 0 16px; font-size: 14px; font-weight: 700; color: var(--text);
+  border: 1px solid var(--line-strong); border-radius: var(--r-card); background: var(--bg2);
+}
+.lm-more summary::-webkit-details-marker { display: none; }
+.lm-more summary::before {
+  content: ""; width: 7px; height: 7px; flex: none; margin-top: -3px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg);
+}
+.lm-more[open] summary::before { margin-top: 3px; transform: rotate(225deg); }
+.lm-more summary:hover { background: var(--bg3); }
+.lm-more[open] summary { margin-bottom: 12px; }
 .lm-meta { font-size: 13px; font-weight: 700; color: var(--subtle); }
 .lm-meta [data-arrive-day] { color: var(--text); }
 .lm-body h3 { font-size: 21px; margin-top: 5px; }
@@ -79,7 +100,15 @@
 .st .tag { margin-left: 6px; }
 
 /* the trails index */
-.tc-head .tag:not(.free) { background: var(--bg3); color: var(--subtle); }
+.tp-regions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 22px; }
+.tp-regions span { font-size: 14px; font-weight: 700; color: var(--subtle); margin-right: 2px; }
+.tp-regions a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; font-size: 15px; font-weight: 600;
+  color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--r-card); background: var(--bg2);
+}
+.tp-regions a:hover { background: var(--bg3); }
+/* The site header is sticky, so a region link must not land under it. */
+.tcont h2 { scroll-margin-top: 84px; }
 .tc-more { margin: 10px 0 0; font-size: 14px; font-weight: 700; }
 .tc-more a { text-decoration: underline; text-underline-offset: 2px; }
 
@@ -87,4 +116,13 @@
   .lm { grid-template-columns: 1fr; gap: 14px; }
   .lm-shot { max-width: 420px; }
   .rel-list { grid-template-columns: 1fr; }
+}
+/* On a phone the steps table was wider than the screen and its last column, the days at the
+   visitor's own pace, was the one cut off. The step count goes, because it is the days restated,
+   and each trail page carries it. */
+@media (max-width: 560px) {
+  .st { font-size: 15px; }
+  .st th:nth-child(3), .st td:nth-child(3) { display: none; }
+  .st th, .st td { padding-right: 0; padding-left: 12px; }
+  .st th:first-child { padding-left: 0; }
 }

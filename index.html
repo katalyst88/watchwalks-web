@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1F5C3D">
 <meta name="apple-itunes-app" content="app-id=6787276123">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="apple-touch-icon" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Watch Walks">
 <meta property="og:url" content="https://watchwalks.com/">
@@ -45,7 +45,7 @@
   "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
   "publisher":{"@type":"Organization","name":"Watch Walks","url":"https://watchwalks.com/"}}]
 </script>
-<link rel="stylesheet" href="styles.css?v=20261212">
+<link rel="stylesheet" href="styles.css?v=20261219">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -63,7 +63,8 @@
     <a class="navlink" href="faq.html">Questions</a>
     <a class="btn-nav" data-store="auto" data-ct="home_nav" href="#get">Get Watch&nbsp;Walks</a>
     <!-- Under 720px every .navlink is hidden, so this is the only way out of the page on a phone.
-         A <details> disclosure needs no JS and closes on Escape for free. -->
+         It is a <details> disclosure, so it opens without JavaScript. store.js closes it on Escape,
+         on a tap outside it and when a link in it is chosen. -->
     <details class="mnav">
       <summary aria-label="Menu" role="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
       <nav class="mnav-panel">
@@ -200,39 +201,14 @@
   </section>
 
   <div class="wrap">
-  <!-- PRIVACY -->
+  <!-- PRIVACY. One statement and one link: the policy carries the detail. The line in the h2 is the
+       agreed one, word for word. Do not add a variant of it here ("we never receive...").
+       The account sentence is the same on faq.html, terms.html and delete-account.html, and
+       appstore/test_no_stale_claims.py checks it: iPhone has no sign-in at all, and Android has an
+       optional Google sign-in for backup that does create an account record of ours. -->
   <section id="privacy" class="privacy-band">
-    <span class="eyebrow">Built for privacy</span>
-    <h2>Private by default.</h2>
-    <!-- The two platforms back up differently and this copy must say so. iPhone: the walker's own
-         iCloud, automatic when the phone is signed in to iCloud, no in-app switch. Android: a Firebase
-         database of OURS, used only if the walker signs in with Google in Settings. privacy.html and
-         faq.html say the same. Separately, the PHONE's own backup (Android Auto Backup, iCloud device
-         backup) copies the app's saved data into the walker's own Google or Apple account whether or
-         not they sign in, so never promise here that progress stays put on the phone or is backed up only on sign-in.
-         A store listing that disagrees with the binary is how an app gets pulled. -->
-    <p class="sub">Free, with optional ads you choose to watch. We never see your steps. There is no Watch Walks account to create. Your trails and medals are backed up so a new phone picks up where the old one left off: into your own iCloud on iPhone, and on Android into a database of ours that you reach by signing in with Google. <em>Settings &rarr; Start over</em> erases your progress and that backup. Your phone's own Google or iCloud backup, if you use one, also includes the app's saved data, as it does for other apps, and you manage it in your phone's settings.</p>
-    <div class="grid-hero">
-      <div class="card hero-card">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M6 21V5"/><path d="M6 7.5 L16 4.5"/><path d="M6 12 L16 9"/><path d="M9.5 21 C 12 17.5, 14.5 15.5, 20 13"/></svg>
-        <h3>No account needed.</h3><p>Install and walk. There is no sign-up screen between you and the trail, and we never ask who you are. On iPhone, your trails and medals ride your own iCloud, which we never see. On Android you can sign in with Google so a new phone finds them, and that copy is held in a database of ours &mdash; so if you would rather we held nothing at all, simply do not sign in. The <a href="privacy.html">privacy policy</a> says exactly what it holds.</p>
-        <!-- The card spans both rows, so its short paragraph left ~280px of dead space under it — the same
-             hole the Garmin card had. Three facts the privacy policy actually stands behind. -->
-        <ul class="choice-facts">
-          <li>Ads only if you choose to watch one</li>
-          <li>Your steps are read on your device. We never see them</li>
-          <li>Settings &rarr; Start over erases your progress and its Watch Walks backup</li>
-        </ul>
-      </div>
-      <div class="card">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21"/><path d="M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/><circle cx="12" cy="12" r="1.4"/></svg>
-        <h3>We never receive your steps</h3><p>We build no profile of you and never sell your data. Ads play only if you choose to watch one.</p>
-      </div>
-      <div class="card">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5"/><circle cx="12" cy="15" r="3.4"/><path d="M10 16.2 L11.6 13.6 L12.7 15.2 L13.5 14 L14.6 16.2"/></svg>
-        <h3>Yours to keep</h3><p>Your progress lives on your devices. The backup carries your trails, medals and streak, with their dates. On Android we also hold the email address, name and profile picture address of the Google account you sign in with. Your step history is not part of it.</p>
-      </div>
-    </div>
+    <h2>We never see your steps.</h2>
+    <p class="sub">No account needed. On Android you can sign in with Google to back up your journey, and that makes a Watch Walks account you can delete at any time. The <a href="privacy.html">privacy policy</a> says what leaves your phone and who receives it.</p>
   </section>
   </div>
 

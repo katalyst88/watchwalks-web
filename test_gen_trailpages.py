@@ -101,7 +101,8 @@ def test_titles_and_h1s_print_and_fit(cat, pages):
         h1 = html.unescape(one(r"<h1>(.*?)</h1>", pages[tid]))
         print(f"  {len(title):2d}  {title}  ||  {h1}")
         assert "Virtual" in title and len(title) <= 60, title
-        assert title.endswith(f"{int(facts(tid)['km']):,} km from home")
+        # The brand closes every title (fix wave B, 19 December 2026). "from home" is in the h1.
+        assert title.endswith(f"{int(facts(tid)['km']):,} km | Watch Walks")
         assert h1.startswith("Walk ") and h1.endswith("from home")
 
 
@@ -260,7 +261,9 @@ def test_trails_index_cards_match_the_data(cat):
         assert f"<li><b>{int(f['km']):,}</b> km</li><li><b>{f['landmarks']}</b> landmarks</li>" in body
         assert f'<li class="tc-weeks">{g.span(f["days"])}</li>' in body
         assert f'href="trails/{t["slug"]}.html"' in body
-        assert ("Free" in body) == (tid in PRICING["free"]) and ("Bought once" in body) == (tid in PRICING["trails"])
+        # Only the free trail carries a pill. The lead says once that the rest are bought once.
+        assert ("Free" in body) == (tid in PRICING["free"]) and "Bought once" not in body
+    assert "Each of the other 40 is bought once, with no subscription." in visible(page)
     items = one_block(page, "ItemList")
     assert items["numberOfItems"] == 41 and len(items["itemListElement"]) == 41
     assert "at 5,000 steps a day" in visible(page)
@@ -500,17 +503,19 @@ def indexable(rel):
 
 B5_SITEMAP = ["", "trails.html", "how-many-steps.html", "virtual-walking-challenges.html", "get.html", "faq.html",
               "compatibility.html", "setup-apple.html", "setup-garmin.html", "setup-wearos.html"]
+# Owner ruling O12, 19 December 2026: the legal pages are listed again.
+LEGAL_SITEMAP = ["privacy.html", "terms.html", "delete-account.html", "contact.html", "attribution.html"]
 
 
 def test_sitemap_is_the_b5_list_and_the_trail_pages_and_nothing_else(cat):
     locs = re.findall(r"<loc>(.*?)</loc>", read("sitemap.xml"))
-    want = [f"{SITE}/{f}" for f in B5_SITEMAP] + [f"{SITE}/trails/{t['slug']}.html" for t in cat.values()]
-    assert len(locs) == 51 and len(set(locs)) == 51
+    want = ([f"{SITE}/{f}" for f in B5_SITEMAP + LEGAL_SITEMAP]
+            + [f"{SITE}/trails/{t['slug']}.html" for t in cat.values()])
+    assert len(locs) == 56 and len(set(locs)) == 56
     assert locs == want
-    assert [f for f, _ in g.SITEMAP_CORE] == B5_SITEMAP
-    # the pages the review ruled out, and the ones that were never meant to be listed
-    for f in ("privacy.html", "terms.html", "contact.html", "delete-account.html", "attribution.html",
-              "join-apple.html", "join-garmin.html", "join-wearos.html", "coming-soon.html", "thanks.html",
+    assert [f for f, _ in g.SITEMAP_CORE] == B5_SITEMAP + LEGAL_SITEMAP
+    # the pages that were never meant to be listed
+    for f in ("join-apple.html", "join-garmin.html", "join-wearos.html", "coming-soon.html", "thanks.html",
               "_og.html", "links.html"):
         assert f"{SITE}/{f}" not in locs, f
     for u in locs:
@@ -524,14 +529,14 @@ def test_sitemap_is_the_b5_list_and_the_trail_pages_and_nothing_else(cat):
 
 def test_a_new_page_cannot_enter_the_sitemap_by_itself(cat, tmp_path, monkeypatch):
     """Plant an indexable page nobody listed, in a copy of the site, and build the list there."""
-    for f in B5_SITEMAP:
+    for f in B5_SITEMAP + LEGAL_SITEMAP:
         name = f or "index.html"
         (tmp_path / name).write_text(read(name), encoding="utf-8")
     (tmp_path / "brand-new-page.html").write_text(
         f'<!doctype html><title>x</title><link rel="canonical" href="{SITE}/brand-new-page.html">', encoding="utf-8")
     monkeypatch.setattr(g, "WEB", str(tmp_path))
     pages = g.sitemap_pages(list(cat.values()))
-    assert len(pages) == 51
+    assert len(pages) == 56
     assert not any("brand-new-page" in loc for loc, _ in pages)
     # the generator has no code path that reads the folder to build the list
     src = read("_gen_trailpages.py")

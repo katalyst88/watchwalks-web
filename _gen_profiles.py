@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Draw the real elevation profile into every trail card, build the free-trail hero, and put the Inca
-profile on the homepage. Rewrites trails.html + index.html in place. Run again after any elevation rebuild.
+"""Draw the real elevation profile into every trail card and build the free-trail hero.
+Rewrites trails.html in place, and no other page. Run again after any elevation rebuild.
 
 ORDER (2026-12): trails.html is finished by _gen_trailpages.py, which writes the page head, the hero, each
 card's text and the install block. This script runs BEFORE it. Run on its own it would leave the page half
@@ -242,35 +242,6 @@ def hero(d):
 <!-- /GEN:hero -->'''
 
 
-def why_profile(d):
-    st = d["st"]
-    prof = d["prof"]
-    total = prof[-1][0]
-    fill, line = paths(prof, 900, 190, pad_top=6)
-    peak_x = st["highPointKm"] / total * 100
-    lab = (f"Elevation profile of the Inca Trail: it climbs from {n(prof[0][1])} metres to a high point of "
-           f"{n(st['maxM'])} metres, then falls through two lower passes to Machu Picchu at "
-           f"{n(prof[-1][1])} metres over 43 kilometres.")
-    return f'''<!-- GEN:inca-profile — built by _gen_profiles.py. Do not hand-edit; edit the generator. -->
-    <figure class="why-prof" style="--tc:#F4B04A">
-      <div class="prof-wrap">
-        <svg class="prof-svg" viewBox="0 0 900 190" preserveAspectRatio="none" role="img" aria-label="{lab}">
-          <path class="pf-fill" d="{fill}"/>
-          <path class="pf-line" d="{line}" vector-effect="non-scaling-stroke"/>
-          <line class="pf-drop" x1="{st['highPointKm'] / total * 900:.1f}" y1="0"
-                x2="{st['highPointKm'] / total * 900:.1f}" y2="190" vector-effect="non-scaling-stroke"/>
-        </svg>
-        <span class="prof-peak" style="left:{peak_x:.1f}%"><b>{n(st['maxM'])} m</b><em>high point</em></span>
-      </div>
-      <div class="prof-axis" aria-hidden="true"><span>KM82 Piscacucho &middot; {n(prof[0][1])} m</span><span>Machu Picchu &middot; 43 km</span></div>
-      <figcaption>This is the Inca Trail, actually measured: the long climb out of the Urubamba valley, the
-        high pass, then the drop through cloud forest to Machu&nbsp;Picchu. Sampled from a public 30&nbsp;m
-        elevation model along the real route &mdash; we read the highest pass at 4,206&nbsp;m against a
-        published 4,215&nbsp;m.</figcaption>
-    </figure>
-<!-- /GEN:inca-profile -->'''
-
-
 def legend(data):
     """The tilde is doing real work on 27 of these cards. A mark whose meaning is never explained is not
     honesty, it is a disclaimer nobody can read — so it gets a legend, in words, above the cards."""
@@ -381,15 +352,10 @@ def rebuild_trail_pages(run=None):
     return cmd
 
 
-def rewrite_index(data):
-    p = os.path.join(WEB, "index.html")
-    h = open(p, encoding="utf-8").read()
-    h = re.sub(r"[ \t]*<!-- GEN:inca-profile.*?<!-- /GEN:inca-profile -->\n?", "", h, flags=re.S)
-    anchor = "\n\n    <!-- story cards + milestone photos -->"
-    assert anchor in h, "why-section anchor moved"
-    h = h.replace(anchor, "\n\n" + why_profile(data["inca-trail"]) + anchor, 1)
-    open(p, "w", encoding="utf-8").write(h)
-    print("index.html: Inca profile placed in the why section")
+# rewrite_index() and why_profile() were removed on 19 December 2026. They wrote an elevation profile
+# into the old home page's "why" section. The home page was rebuilt around the arrival date and has
+# no such section, so the writer stopped the run on its anchor check before the trail pages were
+# rebuilt. This generator now writes trails.html and nothing else.
 
 
 if __name__ == "__main__":
@@ -398,5 +364,4 @@ if __name__ == "__main__":
     print(f"{len(data)} trails with elevation; {t} carry a trustworthy ascent figure, "
           f"{len(data) - t} do not (their ascent is NOT printed)")
     rewrite_trails(data)
-    rewrite_index(data)
     rebuild_trail_pages()

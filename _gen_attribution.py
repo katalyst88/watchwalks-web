@@ -15,8 +15,14 @@ rewrites ONLY the block between the CREDITS-AUTO markers in attribution.html.
 
     python _gen_attribution.py
 """
-import json, os, re, glob, html
+import json, os, re, glob, html, sys
 from collections import defaultdict
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# One rule for what a credit may carry, shared with the trail pages. A manifest's author field
+# sometimes holds the photographer's email address or the camera and lens ("Taken with Canon
+# PowerShot G9 X"). The trail pages cut those and this page printed them.
+from _gen_trailpages import clean_credit
 
 REPO = r"C:\Users\jwden\WatchApps"
 WEB  = os.path.join(REPO, "watchwalks-web", "attribution.html")
@@ -84,6 +90,14 @@ def pretty_names():
     return names
 
 
+def clean_author(author, source, licence):
+    """The photographer as the trail pages print them: no address, no camera, no "photo:"."""
+    if not author:
+        return ""
+    head, _ = clean_credit(f"{author} \u00b7 {source}, {licence}")
+    return head.partition(" \u00b7 ")[0]
+
+
 def licence_link(lic):
     key = (lic or "").strip().lower()
     url = LICENCE_URL.get(key)
@@ -146,7 +160,7 @@ def main():
         for r in rows:
             lic = r["licence"] or "public domain"
             url = licence_link(lic)
-            author = html.escape(r["author"] or "Unknown photographer")
+            author = html.escape(clean_author(r["author"], r["source"], lic) or "Unknown photographer")
             out.append(
                 f'        <li><b>{html.escape(r["landmark"])}</b> &mdash; {author}, '
                 f'{html.escape(r["source"])}, '

@@ -14,6 +14,9 @@
       none, leaves the links as written. Only the stores' own campaign fields are used: ct on the
       App Store and utm_campaign inside referrer on Google Play.
    4. Sends a phone that scanned the QR code (get.html?go=1) straight to its store.
+   5. Closes the phone menu. The menu is a <details>, and a browser does not close one on Escape,
+      on a tap outside it, or when a link inside it scrolls the same page. Every page with the
+      menu loads this file.
 
    Contract, used by the trail pages too:
 
@@ -131,6 +134,27 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
   else wire();
+
+  /* The phone menu. refocus is true for Escape, so the keyboard lands back on the button. */
+  function closeMenus(refocus, keep) {
+    var list = document.querySelectorAll('details.mnav[open]');
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] === keep) continue;
+      list[i].removeAttribute('open');
+      var button = list[i].querySelector('summary');
+      if (refocus && button && button.focus) button.focus();
+    }
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' || e.key === 'Esc') closeMenus(true);
+  });
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var menu = t && t.closest ? t.closest('details.mnav') : null;
+    /* A link in the panel closes it too: an in-page link would otherwise leave it over the page. */
+    var onLink = t && t.closest ? t.closest('.mnav-panel a') : null;
+    closeMenus(false, menu && !onLink ? menu : null);
+  });
 
   /* The QR code on the desktop pages encodes https://watchwalks.com/get.html?go=1 */
   if (p !== 'other' && /(^|[?&])go=1(&|$)/.test(location.search) &&

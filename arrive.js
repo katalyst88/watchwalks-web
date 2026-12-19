@@ -38,9 +38,11 @@
    data-km on each row and share one field: the steps hub does this. An element with
    data-arrive-day (the attribute takes no value) is filled with "Day " and the number of days to
    its own data-km, so a landmark 20 km along shows "Day 6" at 5,000 steps.
-   A count outside 500 to 60,000 leaves the last good answer on screen, sets aria-invalid on the
-   field and writes "Enter a number from 500 to 60,000." into [data-arrive-error]. If the block has
-   no such element the script adds one after the field.
+   A count outside 500 to 60,000 sets aria-invalid on the field and writes "Enter a number from
+   500 to 60,000." into [data-arrive-error]. If the block has no such element the script adds one
+   after the field. The sentence beside the field (.arrive-answer, the one that echoes the count) is
+   hidden until the count is good again, so an old answer never reads as the answer to a bad entry.
+   The rest of the page keeps its last good figures.
 */
 (function () {
   'use strict';
@@ -142,10 +144,13 @@
       error.setAttribute('aria-live', 'polite');
       field.insertAdjacentElement('afterend', error);
     }
+    /* Only the answers that sit with the field, never the fallback sentence shown without script. */
+    var answers = field.parentNode ? field.parentNode.querySelectorAll('.arrive-answer') : [];
     field.addEventListener('input', function () {
       var n = clean(field.value);
       if (n) { field.removeAttribute('aria-invalid'); fill(block, n); }
       else field.setAttribute('aria-invalid', 'true');
+      for (var i = 0; i < answers.length; i++) answers[i].hidden = !n;
       if (error) error.textContent = n ? '' : BAD_ENTRY;
     });
     field.addEventListener('blur', function () {

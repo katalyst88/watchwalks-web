@@ -67,7 +67,7 @@ KT = os.path.join(ROOT, "watchwalks-android", "app", "src", "main", "java", "com
 MARKETING = os.path.join(ROOT, "marketing")
 SITE = "https://watchwalks.com"
 CSS_V = "v=20260717"          # the site's cache-buster. Do not change it here alone.
-PAGE_CSS_V = "v=20261213"     # trailpage.css only. Change it when PAGE_CSS changes.
+PAGE_CSS_V = "v=20261219"     # trailpage.css only. Change it when PAGE_CSS changes.
 
 sys.path.insert(0, WEB)
 sys.path.insert(0, MARKETING)
@@ -390,8 +390,18 @@ def cap(s):
     return s[:1].upper() + s[1:]
 
 
+BRAND_SUFFIX = " | Watch Walks"
+
+
 def title_for(t):
-    return f"Virtual {TITLE_NAME.get(t['id'], t['name'])} walk: {t['km']:,} km from home"
+    """Every other page's title ends with the brand, and so do these. A title is held to 60
+    characters, so "from home" (it is in the h1 and the description) made way for the brand, and the
+    two longest names drop the word "walk" as well."""
+    name = TITLE_NAME.get(t['id'], t['name'])
+    for title in (f"Virtual {name} walk: {t['km']:,} km", f"Virtual {name}: {t['km']:,} km"):
+        if len(title + BRAND_SUFFIX) <= 60:
+            return title + BRAND_SUFFIX
+    raise SystemExit(f"{t['id']}: no title fits 60 characters with the brand")
 
 
 def h1_for(t):
@@ -711,7 +721,7 @@ def head(P, title, desc, canon, og_image, og_alt, og_type, extra_head, css):
 <meta name="twitter:description" content="{e(desc)}">
 <meta name="twitter:image" content="{e(og_image)}">
 <link rel="icon" type="image/svg+xml" href="{P}favicon.svg">
-<link rel="apple-touch-icon" href="{P}favicon.svg">
+<link rel="apple-touch-icon" href="{P}apple-touch-icon.png">
 <link rel="stylesheet" href="{P}{css}">
 <link rel="stylesheet" href="{P}trailpage.css?{PAGE_CSS_V}">
 {extra_head}</head>
@@ -1080,7 +1090,8 @@ def render_index(ts, strict, problems):
             raise SystemExit(f"trails.html has a card for {mm.group(2)!r}, which is not a trail")
         seen.append(t["id"])
         prof_ = re.search(r'<div class="tc-prof">.*?</span></div>', mm.group(0), flags=re.S)
-        tag = '<span class="tag free">Free</span>' if t["free"] else '<span class="tag">Bought once</span>'
+        # The lead says once that every other trail is bought once. 40 identical pills said it 40 times.
+        tag = '<span class="tag free">Free</span>' if t["free"] else ""
         return (
             mm.group(1) + mm.group(3)
             + f'<div class="tc-body"><div class="tc-head"><h3>{e(t["name"])}</h3>{tag}</div>'
@@ -1095,6 +1106,26 @@ def render_index(ts, strict, problems):
     grid = CARD_RE.sub(card, grid)
     if sorted(seen) != sorted(byid):
         raise SystemExit(f"trails.html cards and the catalogue differ: {sorted(set(byid) ^ set(seen))}")
+
+    # The first map is the largest thing on the first screen of a phone, so it must not wait for a
+    # scroll: no loading="lazy", and a high fetch priority. Every other map stays lazy.
+    maps = list(re.finditer(r'<img class="tm"[^>]*>', grid))
+    if not maps:
+        raise SystemExit("trails.html: no route map found in the first card")
+    first = re.sub(r' (?:loading="lazy"|fetchpriority="high")', "", maps[0].group(0))
+    first = first.replace('<img class="tm"', '<img class="tm" fetchpriority="high"', 1)
+    grid = grid[:maps[0].start()] + first + grid[maps[0].end():]
+
+    # 41 cards are about 21,000 px on a phone. Each region heading gets an id and the hero links to it.
+    regions = []
+
+    def region(mm):
+        regions.append(mm.group(1))
+        return f'<section class="tcont"><h2 id="region-{slugify(mm.group(1))}">{mm.group(1)}</h2>'
+
+    grid = re.sub(r'<section class="tcont"><h2(?: id="[^"]*")?>([^<]+)</h2>', region, grid)
+    if len(regions) < 4:
+        raise SystemExit(f"trails.html: only {len(regions)} region headings found")
 
     url = SITE + "/trails.html"
     title = f"{n} virtual trails to walk from home | Watch Walks"
@@ -1118,8 +1149,11 @@ def render_index(ts, strict, problems):
                  '  <section class="tp-hero tp-index">\n'
                  f'    <h1>{e(h1)}</h1>\n'
                  f'    <p class="lead">{e(lead)}</p>\n')
-    parts.append(install_block("", "trails", "", "The whole Inca Trail is free in the app."))
-    parts.append('    <p class="sub"><a href="how-many-steps.html">How many steps is each trail?</a></p>\n'
+    parts.append(install_block("", "trails"))
+    parts.append('    <nav class="tp-regions" aria-label="Jump to a region">\n      <span>Jump to</span>\n'
+                 + "".join(f'      <a href="#region-{slugify(r)}">{e(r)}</a>\n' for r in regions)
+                 + '    </nav>\n'
+                 '    <p class="sub"><a href="how-many-steps.html">How many steps is each trail?</a></p>\n'
                  '  </section>\n\n')
     parts.append(grid.rstrip() + "\n  " + credit + "\n\n")
     parts.append('  <section class="tp-cta">\n')
@@ -1159,6 +1193,14 @@ PAGE_CSS = """/* Styles for the trail pages, the trails index and the steps hub.
   border-left: 4px solid var(--tc, var(--accent));
 }
 
+/* On a wide screen the route map sits beside the opening text. It used to wait under it, which
+   left the right half of the first screen empty. Without :has() the page is one column, as before. */
+@media (min-width: 1040px) {
+  .tp-hero:has(> .tp-map) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 470px); column-gap: 44px; }
+  .tp-hero:has(> .tp-map) > * { grid-column: 1; }
+  .tp-hero:has(> .tp-map) > .tp-map { grid-column: 2; grid-row: 1 / span 5; align-self: start; margin-top: 12px; }
+}
+
 .tp-qa, .tp-lms, .tp-cta, .tp-rel { border-top: 1px solid var(--line); padding: 44px 0 34px; }
 .tp-qa h2, .tp-lms h2, .tp-rel h2 { font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.01em; margin-top: 0; }
 .tp-qa .sub, .tp-lms .sub, .tp-rel .sub, .tp-hero .sub {
@@ -1188,8 +1230,21 @@ PAGE_CSS = """/* Styles for the trail pages, the trails index and the steps hub.
   border-radius: var(--r-card); border: 1px solid var(--line); background: var(--bg3);
 }
 .lm-shot figcaption { margin-top: 7px; font-size: 12px; line-height: 1.45; color: var(--subtle); }
-.lm-more summary { cursor: pointer; padding: 12px 0; font-size: 14px; font-weight: 700; color: var(--text); }
-.lm-more[open] summary { margin-bottom: 8px; }
+/* A photograph that waits to be asked for. The native triangle read as an unstyled page, so the
+   summary is drawn as the button it is, with a mark that turns when it opens. */
+.lm-more summary {
+  list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 9px;
+  min-height: 44px; padding: 0 16px; font-size: 14px; font-weight: 700; color: var(--text);
+  border: 1px solid var(--line-strong); border-radius: var(--r-card); background: var(--bg2);
+}
+.lm-more summary::-webkit-details-marker { display: none; }
+.lm-more summary::before {
+  content: ""; width: 7px; height: 7px; flex: none; margin-top: -3px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg);
+}
+.lm-more[open] summary::before { margin-top: 3px; transform: rotate(225deg); }
+.lm-more summary:hover { background: var(--bg3); }
+.lm-more[open] summary { margin-bottom: 12px; }
 .lm-meta { font-size: 13px; font-weight: 700; color: var(--subtle); }
 .lm-meta [data-arrive-day] { color: var(--text); }
 .lm-body h3 { font-size: 21px; margin-top: 5px; }
@@ -1212,7 +1267,15 @@ PAGE_CSS = """/* Styles for the trail pages, the trails index and the steps hub.
 .st .tag { margin-left: 6px; }
 
 /* the trails index */
-.tc-head .tag:not(.free) { background: var(--bg3); color: var(--subtle); }
+.tp-regions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 22px; }
+.tp-regions span { font-size: 14px; font-weight: 700; color: var(--subtle); margin-right: 2px; }
+.tp-regions a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; font-size: 15px; font-weight: 600;
+  color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--r-card); background: var(--bg2);
+}
+.tp-regions a:hover { background: var(--bg3); }
+/* The site header is sticky, so a region link must not land under it. */
+.tcont h2 { scroll-margin-top: 84px; }
 .tc-more { margin: 10px 0 0; font-size: 14px; font-weight: 700; }
 .tc-more a { text-decoration: underline; text-underline-offset: 2px; }
 
@@ -1220,6 +1283,15 @@ PAGE_CSS = """/* Styles for the trail pages, the trails index and the steps hub.
   .lm { grid-template-columns: 1fr; gap: 14px; }
   .lm-shot { max-width: 420px; }
   .rel-list { grid-template-columns: 1fr; }
+}
+/* On a phone the steps table was wider than the screen and its last column, the days at the
+   visitor's own pace, was the one cut off. The step count goes, because it is the days restated,
+   and each trail page carries it. */
+@media (max-width: 560px) {
+  .st { font-size: 15px; }
+  .st th:nth-child(3), .st td:nth-child(3) { display: none; }
+  .st th, .st td { padding-right: 0; padding-left: 12px; }
+  .st th:first-child { padding-left: 0; }
 }
 """
 
@@ -1229,7 +1301,13 @@ PAGE_CSS = """/* Styles for the trail pages, the trails index and the steps hub.
 SITEMAP_CORE = [("", "1.0"), ("trails.html", "0.9"), ("how-many-steps.html", "0.8"),
                 ("virtual-walking-challenges.html", "0.8"), ("get.html", "0.8"), ("faq.html", "0.6"),
                 ("compatibility.html", "0.6"), ("setup-apple.html", "0.5"), ("setup-garmin.html", "0.5"),
-                ("setup-wearos.html", "0.5")]
+                ("setup-wearos.html", "0.5"),
+                # Owner ruling O12, 19 December 2026: the legal pages are listed again. privacy.html
+                # is the address both store listings give, and delete-account.html is Play's.
+                ("privacy.html", "0.3"), ("terms.html", "0.3"), ("delete-account.html", "0.3"),
+                ("contact.html", "0.3"), ("attribution.html", "0.2")]
+
+
 def is_noindex(path):
     """True for a page a search engine should not list: one marked noindex, one that refreshes to
     another page, or one whose canonical link names a different page (the old join pages)."""
@@ -1245,7 +1323,8 @@ def is_noindex(path):
 
 
 def sitemap_pages(ts):
-    """Exactly the list section B5 names and the trail pages: 51 addresses. Nothing else gets in.
+    """Exactly the list section B5 names, the five legal pages and the trail pages: 56 addresses.
+    Nothing else gets in.
     A new page is added to SITEMAP_CORE by hand, so a page nobody chose to list never appears."""
     pages = []
     for f, pri in SITEMAP_CORE:
@@ -1273,8 +1352,9 @@ def write_sitemap(pages, dry):
 
 
 def fix_robots(dry):
-    """Extend, never replace: the file carries a Disallow whose comment explains a real incident.
-    Only make sure the Sitemap line is there."""
+    """Extend, never replace: the file carries a Disallow for /download/, which must stay. The
+    account of why that folder was deleted is in this file's history (the robots.txt before 19
+    December 2026), not on the public site. Only make sure the Sitemap line is there."""
     p = os.path.join(WEB, "robots.txt")
     txt = open(p, encoding="utf-8").read()
     want = f"Sitemap: {SITE}/sitemap.xml"
